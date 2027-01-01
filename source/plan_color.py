@@ -30,7 +30,7 @@ def label(d):
         dr.text((X, Y - 14), t1, font=fb, fill='white', anchor='mm'); dr.text((X, Y + 18), t2, font=fr, fill=(232, 195, 158), anchor='mm')
     bar = Image.new('RGB', (W, 120), (250, 248, 244)); bd = ImageDraw.Draw(bar)
     bd.text((30, 36), f"DENAH BERWARNA · {D['name']}", font=ImageFont.truetype(FB, 36), fill=(23, 23, 23), anchor='lm')
-    bd.text((30, 84), 'Lahan 7 × 14 m · full furnished · tampak atas tanpa atap · sisi jalan di bawah (selatan)', font=ImageFont.truetype(FR, 24), fill=(95, 91, 85), anchor='lm')
+    bd.text((30, 84), 'Lahan 7 × 14 m · full furnished · tampak atas tanpa atap · sisi gang/jalan di bawah (barat) · utara ke kiri', font=ImageFont.truetype(FR, 24), fill=(95, 91, 85), anchor='lm')
     out = Image.new('RGB', (W, H + 120), 'white'); out.paste(bar, (0, 0)); out.paste(im, (0, 120))
     out.save(f'/home/claude/dh/img/A-01_Denah_Berwarna_{d}.jpg', quality=86)
 async def main():

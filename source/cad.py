@@ -119,7 +119,7 @@ def render_png(doc, path, dpi=220, bbox=None):
 
 def title_block(msp, x, y, w, h, sheet, title, scale, th):
     rect(msp, x, y, w, h, "A-TTLB")
-    rows = [("PROYEK", "RUMAH TAMAN DALAM 7 × 14 m"), ("KLIEN", "M. Afta Jadid"),
+    rows = [("PROYEK", "RUMAH TAMAN DALAM 7 × 14 m"), ("LOKASI", "Joglo, Kembangan, Jakarta Barat"), ("KLIEN", "M. Afta Jadid"),
             ("JUDUL", title), ("SKALA", scale), ("TANGGAL", "01-01-2027"),
             ("STATUS", "PRA-RANCANGAN (bukan gambar kerja)"), ("LEMBAR", sheet)]
     rh = h / len(rows)
@@ -132,13 +132,18 @@ def title_block(msp, x, y, w, h, sheet, title, scale, th):
     msp.add_line((x + w * 0.25, y), (x + w * 0.25, y + h), dxfattribs={"layer": "A-TTLB"})
 
 
-def north_arrow(msp, cx, cy, r):
+NORTH_DEG = 90   # lokasi Joglo: muka rumah menghadap barat → utara mengarah ke kiri gambar
+
+
+def north_arrow(msp, cx, cy, r, deg=None):
+    a = math.radians(NORTH_DEG if deg is None else deg)
+    rot = lambda x, y: (cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a))
     msp.add_circle((cx, cy), r, dxfattribs={"layer": "A-ANNO", "color": 7})
-    pts = [(cx, cy + r * 1.25), (cx - r * 0.45, cy - r * 0.7), (cx, cy - r * 0.35), (cx + r * 0.45, cy - r * 0.7)]
+    pts = [rot(0, r * 1.25), rot(-r * 0.45, -r * 0.7), rot(0, -r * 0.35), rot(r * 0.45, -r * 0.7)]
     h = msp.add_hatch(color=7, dxfattribs={"layer": "A-ANNO"})
-    h.paths.add_polyline_path(pts[:3] + [(cx, cy + r * 1.25)], is_closed=True)
+    h.paths.add_polyline_path(pts[:3] + [pts[0]], is_closed=True)
     msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "A-ANNO", "color": 7})
-    text(msp, "U", cx, cy + r * 1.6, r * 0.6, bold=True)
+    text(msp, "U", *rot(0, r * 1.75), r * 0.6, bold=True)
 
 
 # ================= A-01 DENAH =================
@@ -231,7 +236,7 @@ def draw_furn(msp):
             if f.get("back") == "s" or f.get("face") == "n":
                 rect(msp, x, y, w, 200, "A-FURN")
                 rect(msp, x, y, 180, d, "A-FURN"); rect(msp, x + w - 180, y, 180, d, "A-FURN")
-            elif f.get("back") == "n":
+            elif f.get("back") == "n" or f.get("face") == "s":
                 rect(msp, x, y + d - 200, w, 200, "A-FURN")
                 rect(msp, x, y, 180, d, "A-FURN"); rect(msp, x + w - 180, y, 180, d, "A-FURN")
             else:
@@ -381,7 +386,7 @@ def sheet_A01():
         hh.paths.add_polyline_path([(x - 90, 1150), (x + 90, 1150), (x, 1380)], is_closed=True)
     text(msp, "masuk tamu", 2500, -420, 100, layer="A-ANNO", color=1, align=TA.TOP_CENTER)
     text(msp, "masuk keluarga", 4500, -420, 100, layer="A-ANNO", color=1, align=TA.TOP_CENTER)
-    text(msp, "JALAN / SISI DEPAN (asumsi: SELATAN)", 3500, -2300, 170, bold=True)
+    text(msp, "JALAN / GANG AKSES — SISI DEPAN MENGHADAP BARAT", 3500, -2300, 170, bold=True)
     text(msp, "PAGAR DEPAN h 1,80 m  –  pintu geser 2,70 m", 3500, -2650, 110)
     text(msp, "PAGAR BELAKANG h 2,20 m", 3500, 14220 + 1000, 110)
 

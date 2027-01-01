@@ -22,155 +22,155 @@
    "desc": "Tamu & keluarga terpisah, taman dalam 8,8 m².",
    "rab": {
     "standar": {
-     "total": 518154874,
+     "total": 531932731,
      "minggu": 20,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       20945000
+       27870184
       ],
       [
        2,
        "Galian & pondasi",
-       51197840
+       51905486
       ],
       [
        3,
        "Struktur & dinding",
-       124748656
+       126388089
       ],
       [
        4,
        "Rangka atap & genteng",
-       47794720
+       48432864
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       61596000
+       62436632
       ],
       [
        6,
        "Plafon & lantai",
-       54206250
+       54925578
       ],
       [
        7,
        "Instalasi & pengecatan",
-       93380008
+       94799548
       ],
       [
        8,
        "Pagar, halaman & taman",
-       49630800
+       50316262
       ],
       [
        9,
        "Dapur & serah terima",
-       14655600
+       14858088
       ]
      ]
     },
     "ekonomis": {
-     "total": 419785590,
+     "total": 432294357,
      "minggu": 20,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       20945000
+       27870184
       ],
       [
        2,
        "Galian & pondasi",
-       49640712
+       50339272
       ],
       [
        3,
        "Struktur & dinding",
-       118157530
+       119792243
       ],
       [
        4,
        "Rangka atap & genteng",
-       41063528
+       41761852
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       44348648
+       44962012
       ],
       [
        6,
        "Plafon & lantai",
-       35988348
+       36482060
       ],
       [
        7,
        "Instalasi & pengecatan",
-       71932328
+       72856386
       ],
       [
        8,
        "Pagar, halaman & taman",
-       28916136
+       29316628
       ],
       [
        9,
        "Dapur & serah terima",
-       8793360
+       8913720
       ]
      ]
     },
     "hemat": {
-     "total": 309848766,
+     "total": 319187215,
      "minggu": 20,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       15722320
+       20968600
       ],
       [
        2,
        "Galian & pondasi",
-       43493620
+       44121144
       ],
       [
        3,
        "Struktur & dinding",
-       102441582
+       103820577
       ],
       [
        4,
        "Rangka atap & genteng",
-       26721336
+       27045128
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       27718200
+       28093204
       ],
       [
        6,
        "Plafon & lantai",
-       24954286
+       25284450
       ],
       [
        7,
        "Instalasi & pengecatan",
-       48609982
+       49392558
       ],
       [
        8,
        "Pagar, halaman & taman",
-       14032088
+       14222422
       ],
       [
        9,
        "Dapur & serah terima",
-       6155352
+       6239132
       ]
      ]
     }
@@ -264,155 +264,155 @@
    "desc": "Lebih ringkas: tamu diterima di ruang tamu depan, taman mini di tengah, halaman belakang untuk perluasan.",
    "rab": {
     "standar": {
-     "total": 446546810,
+     "total": 458288766,
      "minggu": 17,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       19676500
+       25528592
       ],
       [
        2,
        "Galian & pondasi",
-       43318980
+       43917594
       ],
       [
        3,
        "Struktur & dinding",
-       106828940
+       108236456
       ],
       [
        4,
        "Rangka atap & genteng",
-       42609800
+       43181628
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       52746000
+       53464148
       ],
       [
        6,
        "Plafon & lantai",
-       44873630
+       45471890
       ],
       [
        7,
        "Instalasi & pengecatan",
-       80041760
+       81253620
       ],
       [
        8,
        "Pagar, halaman & taman",
-       49111600
+       49793758
       ],
       [
        9,
        "Dapur & serah terima",
-       7339600
+       7441080
       ]
      ]
     },
     "ekonomis": {
-     "total": 362500838,
+     "total": 373154834,
      "minggu": 17,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       19676500
+       25528592
       ],
       [
        2,
        "Galian & pondasi",
-       42001746
+       42592690
       ],
       [
        3,
        "Struktur & dinding",
-       101426900
+       102830876
       ],
       [
        4,
        "Rangka atap & genteng",
-       36609972
+       37227938
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       37977592
+       38501748
       ],
       [
        6,
        "Plafon & lantai",
-       29764556
+       30171774
       ],
       [
        7,
        "Instalasi & pengecatan",
-       61660428
+       62452916
       ],
       [
        8,
        "Pagar, halaman & taman",
-       28979384
+       29384360
       ],
       [
        9,
        "Dapur & serah terima",
-       4403760
+       4463940
       ]
      ]
     },
     "hemat": {
-     "total": 267178196,
+     "total": 275122381,
      "minggu": 17,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       14771240
+       19206860
       ],
       [
        2,
        "Galian & pondasi",
-       36800660
+       37331070
       ],
       [
        3,
        "Struktur & dinding",
-       88908752
+       90105697
       ],
       [
        4,
        "Rangka atap & genteng",
-       23244584
+       23527312
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       23734520
+       24056306
       ],
       [
        6,
        "Plafon & lantai",
-       20651298
+       20927536
       ],
       [
        7,
        "Instalasi & pengecatan",
-       41720906
+       42388078
       ],
       [
        8,
        "Pagar, halaman & taman",
-       14264076
+       14454882
       ],
       [
        9,
        "Dapur & serah terima",
-       3082160
+       3124640
       ]
      ]
     }
@@ -488,155 +488,155 @@
    "desc": "Inti rumah dulu: taman dalam tetap ada, lahan belakang disiapkan untuk KT 2 nanti.",
    "rab": {
     "standar": {
-     "total": 350813882,
+     "total": 359525492,
      "minggu": 15,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       18596800
+       22709572
       ],
       [
        2,
        "Galian & pondasi",
-       31157310
+       31588128
       ],
       [
        3,
        "Struktur & dinding",
-       86322428
+       87465164
       ],
       [
        4,
        "Rangka atap & genteng",
-       24510960
+       24838528
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       39636200
+       40175932
       ],
       [
        6,
        "Plafon & lantai",
-       30151950
+       30557634
       ],
       [
        7,
        "Instalasi & pengecatan",
-       63336264
+       64291238
       ],
       [
        8,
        "Pagar, halaman & taman",
-       48535170
+       49213316
       ],
       [
        9,
        "Dapur & serah terima",
-       8566800
+       8685980
       ]
      ]
     },
     "ekonomis": {
-     "total": 282320546,
+     "total": 290117066,
      "minggu": 15,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       18596800
+       22709572
       ],
       [
        2,
        "Galian & pondasi",
-       30209652
+       30634806
       ],
       [
        3,
        "Struktur & dinding",
-       82107350
+       83243478
       ],
       [
        4,
        "Rangka atap & genteng",
-       21059460
+       21415112
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       28537828
+       28931712
       ],
       [
        6,
        "Plafon & lantai",
-       19901290
+       20169032
       ],
       [
        7,
        "Instalasi & pengecatan",
-       48369734
+       48992066
       ],
       [
        8,
        "Pagar, halaman & taman",
-       28398352
+       28810998
       ],
       [
        9,
        "Dapur & serah terima",
-       5140080
+       5210290
       ]
      ]
     },
     "hemat": {
-     "total": 206393682,
+     "total": 212180331,
      "minggu": 15,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       13964120
+       17082860
       ],
       [
        2,
        "Galian & pondasi",
-       26468698
+       26851254
       ],
       [
        3,
        "Struktur & dinding",
-       71103260
+       72062057
       ],
       [
        4,
        "Rangka atap & genteng",
-       13360668
+       13522564
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       17835700
+       18077364
       ],
       [
        6,
        "Plafon & lantai",
-       13894854
+       14079052
       ],
       [
        7,
        "Instalasi & pengecatan",
-       32406812
+       32922236
       ],
       [
        8,
        "Pagar, halaman & taman",
-       13761750
+       13936154
       ],
       [
        9,
        "Dapur & serah terima",
-       3597820
+       3646790
       ]
      ]
     }
@@ -700,155 +700,155 @@
    "desc": "Hunian inti paling terjangkau; taman dalam terbesar, sisa lahan untuk tumbuh.",
    "rab": {
     "standar": {
-     "total": 328954736,
+     "total": 335034403,
      "minggu": 12,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       16425600
+       20113100
       ],
       [
        2,
        "Galian & pondasi",
-       28994370
+       29395334
       ],
       [
        3,
        "Struktur & dinding",
-       78832732
+       79874507
       ],
       [
        4,
        "Rangka atap & genteng",
-       20522560
+       20794904
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       39482800
+       40022768
       ],
       [
        6,
        "Plafon & lantai",
-       27810240
+       28178518
       ],
       [
        7,
        "Instalasi & pengecatan",
-       60150264
+       61054380
       ],
       [
        8,
        "Pagar, halaman & taman",
-       50198970
+       50899536
       ],
       [
        9,
        "Dapur & serah terima",
-       6537200
+       4701356
       ]
      ]
     },
     "ekonomis": {
-     "total": 262821400,
+     "total": 268809381,
      "minggu": 12,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       16425600
+       20113100
       ],
       [
        2,
        "Galian & pondasi",
-       28112556
+       28508328
       ],
       [
        3,
        "Struktur & dinding",
-       74778016
+       75812475
       ],
       [
        4,
        "Rangka atap & genteng",
-       17629436
+       17939068
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       28427852
+       28819848
       ],
       [
        6,
        "Plafon & lantai",
-       18443872
+       18696628
       ],
       [
        7,
        "Instalasi & pengecatan",
-       45851496
+       46445154
       ],
       [
        8,
        "Pagar, halaman & taman",
-       29230252
+       29653518
       ],
       [
        9,
        "Dapur & serah terima",
-       3922320
+       2821262
       ]
      ]
     },
     "hemat": {
-     "total": 190578850,
+     "total": 195031486,
      "minggu": 12,
      "stages": [
       [
        1,
        "Persiapan lahan",
-       12335720
+       15132910
       ],
       [
        2,
        "Galian & pondasi",
-       24631320
+       24987798
       ],
       [
        3,
        "Struktur & dinding",
-       62079328
+       62915854
       ],
       [
        4,
        "Rangka atap & genteng",
-       13360668
+       13522564
       ],
       [
        5,
        "Kusen, pintu & jendela",
-       17767260
+       18007626
       ],
       [
        6,
        "Plafon & lantai",
-       12794150
+       12960648
       ],
       [
        7,
        "Instalasi & pengecatan",
-       30638110
+       31121910
       ],
       [
        8,
        "Pagar, halaman & taman",
-       14226670
+       14408154
       ],
       [
        9,
        "Dapur & serah terima",
-       2745624
+       1974022
       ]
      ]
     }

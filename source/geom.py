@@ -49,7 +49,7 @@ walls = [
         dict(type="door", s=2900, e=3700, leaves=1, swing=+1, hinge="s", head=2400, tag="P3"),
     ]),
     W("W-taman-rk", (X1, YA), (X1, YB), "house", [
-        dict(type="slide", s=6150, e=8850, sill=0, head=2400, tag="PG"),
+        dict(type="slide", s=6150, e=8850, sill=0, head=2400, tag="PG", open="n"),
     ]),
     W("W-kt1-hall", (X1, YB), (X1, YR), "house", [
         dict(type="door", s=9300, e=10100, leaves=1, swing=-1, hinge="s", head=2400, tag="P4"),
@@ -62,7 +62,7 @@ walls = [
     ]),
     W("W-hall-dapur", (X2, YB + 75), (X2, YR), "house"),
     W("W-hall-km", (X1, YKM), (X2, YKM), "house", [
-        dict(type="door", s=3500, e=4200, leaves=1, swing=+1, hinge="s", head=2100, tag="P5"),
+        dict(type="door", s=3500, e=4200, leaves=1, swing=-1, hinge="s", head=2100, tag="P5"),
     ]),
     W("W-belakang", (150, YR), (6850, YR), "house", [
         dict(type="window", s=800, e=2400, sill=900, head=2400, tag="J4"),
@@ -155,10 +155,10 @@ for r in rooms:
 furn = [
     # R. tamu (area depan pintu P1 dibiarkan kosong ± 1,2 m)
     dict(face="n", k="cabinet", x=250, y=2650, w=1300, d=350, h=700, mat="wood", label="bufet"),
-    dict(face="s", k="sofa", x=1300, y=3650, w=1850, d=780, h=800, mat="fabric", label="sofa 3 dudukan", back="n"),
+    dict(face="s", k="sofa", x=1300, y=3600, w=1850, d=780, h=800, mat="fabric", label="sofa 3 dudukan", back="n"),
     # WC tamu
-    dict(face="s", k="toilet", x=2850, y=5250, w=380, d=600, h=400, mat="ceramic"),
-    dict(face="n", k="sink", x=2100, y=4600, w=450, d=350, h=850, mat="ceramic"),
+    dict(face="s", k="toilet", x=2800, y=5325, w=380, d=600, h=400, mat="ceramic"),
+    dict(face="s", k="sink", x=2150, y=5575, w=450, d=350, h=850, mat="ceramic"),
     # foyer
     dict(face="e", k="cabinet", x=3390, y=4000, w=300, d=1700, h=1000, mat="wood", label="rak sepatu"),
     # KT anak
@@ -166,9 +166,9 @@ furn = [
     dict(face="e", k="wardrobe", x=4700, y=2600, w=550, d=1200, h=2100, mat="wood"),
     dict(face="e", k="desk", x=4700, y=4100, w=500, d=900, h=750, mat="wood", label="meja belajar"),
     # R. keluarga
-    dict(face="w", k="sofa", x=6000, y=6450, w=800, d=1900, h=800, mat="fabric", label="sofa"),
-    dict(k="table", x=5300, y=6850, w=600, d=1000, h=420, mat="wood"),
-    dict(face="n", k="cabinet", x=4800, y=6100, w=1100, d=350, h=550, mat="wood", label="rak TV"),
+    dict(face="w", k="sofa", x=6050, y=6250, w=800, d=1700, h=800, mat="fabric", label="sofa"),
+    dict(k="table", x=5250, y=6700, w=450, d=800, h=420, mat="wood"),
+    dict(face="n", k="cabinet", x=4650, y=6100, w=500, d=350, h=900, mat="wood", label="rak buku"),
     dict(face="s", k="counter", x=5450, y=8550, w=1400, d=450, h=1050, mat="stone", label="meja bar / makan"),
     dict(k="stool", x=5700, y=8050, w=380, d=380, h=650, mat="wood"),
     dict(k="stool", x=6300, y=8050, w=380, d=380, h=650, mat="wood"),
@@ -182,9 +182,9 @@ furn = [
     dict(face="e", k="nightstand", x=150, y=11550, w=450, d=400, h=500, mat="wood"),
     dict(face="w", k="wardrobe", x=2650, y=10350, w=560, d=1800, h=2100, mat="wood"),
     # KM
-    dict(face="w", k="toilet", x=4150, y=10850, w=380, d=600, h=400, mat="ceramic"),
-    dict(k="shower", x=3390, y=11550, w=1130, d=870, h=20, mat="tile", label="shower"),
-    dict(face="e", k="sink", x=3390, y=10800, w=350, d=450, h=850, mat="ceramic"),
+    dict(face="w", k="toilet", x=4140, y=11750, w=380, d=600, h=400, mat="ceramic"),
+    dict(k="shower", x=3390, y=11700, w=710, d=720, h=20, mat="tile", label="shower"),
+    dict(face="e", k="sink", x=3390, y=10850, w=310, d=450, h=850, mat="ceramic"),
     # servis
     dict(face="n", k="washer", x=5900, y=12700, w=600, d=600, h=850, mat="metal", label="mesin cuci"),
     dict(k="tank", x=250, y=12700, w=900, d=900, h=1100, mat="tank", label="tandon 550 L"),

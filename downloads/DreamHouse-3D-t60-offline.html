@@ -41,6 +41,9 @@
   .pick button:hover{border-color:#2f7d3b}
   #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 14px;font-size:13px;max-width:90vw;text-align:center;transition:opacity .4s}
   body.imm .top>.title,body.imm .mapc,body.imm .tools,body.imm .tour,body.imm #toast{display:none!important}
+  #pplinfo{position:fixed;left:10px;top:74px;max-width:min(360px,60vw);padding:8px 12px;font-size:12.5px;line-height:1.35;display:flex;flex-direction:column;gap:2px;z-index:25}
+  #pplinfo.hide{display:none}
+  body.imm #pplinfo{display:none!important}
   #fsx{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}
 </style>
 </head>
@@ -49,8 +52,9 @@
 <canvas id="c"></canvas>
 <div class="top">
   <div class="card title"><b id="dtitle">Rumah Taman Dalam 7×14</b><span id="sub">Anda di: <span id="room">Jalan</span></span></div>
-  <div class="card mode"><button id="mOrbit">Maket</button><button id="mWalk" class="on">Jelajah</button><button id="bFs" aria-label="Layar penuh" title="Layar penuh">⛶</button><button id="bClose" aria-label="Tutup" title="Tutup, kembali ke beranda">✕</button></div>
+  <div class="card mode"><button id="mOrbit">Maket</button><button id="mWalk" class="on">Jelajah</button><button id="bPpl" title="Tampilkan penghuni yang beraktivitas">Penghuni</button><button id="bFs" aria-label="Layar penuh" title="Layar penuh">⛶</button><button id="bClose" aria-label="Tutup" title="Tutup, kembali ke beranda">✕</button></div>
 </div>
+<div class="card hide" id="pplinfo"></div>
 <div class="card mapc"><canvas id="map" width="220" height="440" aria-label="Peta mini"></canvas></div>
 <div class="card tools hide" id="otools">
   <button id="bRoof" class="on">Atap</button><button id="bLabel">Label</button><button id="bNb">Tetangga</button>
@@ -81,7 +85,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const DID = new URLSearchParams(location.search).get('d') || 't60';
-const D = {"id": "t60", "name": "Tipe 60 · desain penuh", "area": 60.1, "walls": [{"id": "W-pagar-samping-barat-depan", "a": [75, 75], "b": [75, 1500], "kind": "fence_side", "t": 150, "openings": [], "h": 1800}, {"id": "W-barat", "a": [75, 1500], "b": [75, 12500], "kind": "party", "t": 150, "openings": [], "h": null}, {"id": "W-pagar-samping-barat-blk", "a": [75, 12500], "b": [75, 13925], "kind": "fence_side", "t": 150, "openings": [], "h": 2200}, {"id": "W-pagar-samping-timur-depan", "a": [6925, 75], "b": [6925, 1500], "kind": "fence_side", "t": 150, "openings": [], "h": 1800}, {"id": "W-timur", "a": [6925, 1500], "b": [6925, 12500], "kind": "party", "t": 150, "openings": [], "h": null}, {"id": "W-pagar-samping-timur-blk", "a": [6925, 12500], "b": [6925, 13925], "kind": "fence_side", "t": 150, "openings": [], "h": 2200}, {"id": "PAGAR-DEPAN", "a": [150, 75], "b": [6850, 75], "kind": "fence_front", "t": 150, "openings": [{"type": "gate", "s": 3300, "e": 6000}], "h": 1800}, {"id": "PAGAR-BELAKANG", "a": [150, 13925], "b": [6850, 13925], "kind": "fence_rear", "t": 150, "openings": [], "h": 2200}, {"id": "W-depan", "a": [150, 2500], "b": [6850, 2500], "kind": "house", "t": 150, "openings": [{"type": "window", "s": 350, "e": 1650, "sill": 900, "head": 2400, "tag": "J1"}, {"type": "door", "s": 1900, "e": 3100, "leaves": 2, "swing": 1, "hinge": "s", "head": 2400, "tag": "P1"}, {"type": "door", "s": 3550, "e": 4450, "leaves": 1, "swing": 1, "hinge": "e", "head": 2400, "tag": "P2"}, {"type": "window", "s": 5000, "e": 6500, "sill": 900, "head": 2400, "tag": "J2"}], "h": null}, {"id": "W-tamu-taman", "a": [150, 6000], "b": [3300, 6000], "kind": "house", "t": 150, "openings": [{"type": "highwin", "s": 400, "e": 1800, "sill": 1900, "head": 2600, "tag": "JA"}, {"type": "highwin", "s": 2350, "e": 2950, "sill": 1900, "head": 2400, "tag": "JA"}], "h": null}, {"id": "W-kt2-rk", "a": [4600, 6000], "b": [6850, 6000], "kind": "house", "t": 150, "openings": [], "h": null}, {"id": "W-tamu-foyer", "a": [3300, 2500], "b": [3300, 6000], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 2900, "e": 3700, "leaves": 1, "swing": 1, "hinge": "s", "head": 2400, "tag": "P3"}], "h": null}, {"id": "W-taman-rk", "a": [3300, 6000], "b": [3300, 9000], "kind": "house", "t": 150, "openings": [{"type": "slide", "s": 6150, "e": 8850, "sill": 0, "head": 2400, "tag": "PG"}], "h": null}, {"id": "W-kt1-hall", "a": [3300, 9000], "b": [3300, 12500], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 9300, "e": 10100, "leaves": 1, "swing": -1, "hinge": "s", "head": 2400, "tag": "P4"}], "h": null}, {"id": "W-foyer-kt2", "a": [4600, 2500], "b": [4600, 6000], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 5000, "e": 5800, "leaves": 1, "swing": 1, "hinge": "e", "head": 2400, "tag": "P4"}], "h": null}, {"id": "W-taman-kt1", "a": [150, 9000], "b": [3300, 9000], "kind": "house", "t": 150, "openings": [{"type": "window", "s": 500, "e": 2600, "sill": 900, "head": 2400, "tag": "J3"}], "h": null}, {"id": "W-hall-dapur", "a": [4600, 9075], "b": [4600, 12500], "kind": "house", "t": 150, "openings": [], "h": null}, {"id": "W-hall-km", "a": [3300, 10700], "b": [4600, 10700], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 3500, "e": 4200, "leaves": 1, "swing": 1, "hinge": "s", "head": 2100, "tag": "P5"}], "h": null}, {"id": "W-belakang", "a": [150, 12500], "b": [6850, 12500], "kind": "house", "t": 150, "openings": [{"type": "window", "s": 800, "e": 2400, "sill": 900, "head": 2400, "tag": "J4"}, {"type": "window", "s": 3600, "e": 4300, "sill": 1600, "head": 2200, "tag": "J5"}, {"type": "door", "s": 4800, "e": 5600, "leaves": 1, "swing": -1, "hinge": "s", "head": 2400, "tag": "P6"}, {"type": "window", "s": 5900, "e": 6700, "sill": 1050, "head": 2200, "tag": "J6"}], "h": null}, {"id": "W-wc-1", "a": [2000, 4500], "b": [2000, 6000], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 4700, "e": 5400, "leaves": 1, "swing": -1, "hinge": "e", "head": 2100, "tag": "P5"}], "h": null}, {"id": "W-wc-2", "a": [2000, 4500], "b": [3300, 4500], "kind": "house", "t": 150, "openings": [], "h": null}], "rooms": [{"id": "halaman", "name": "HALAMAN DEPAN", "x": 3500, "y": 825, "lvl": -300, "area": 9.04, "zone": "luar", "b": [150, 150, 6850, 1500], "akses": "Publik – dari jalan lewat pagar (parkir motor, taman kecil, bak kontrol septic)"}, {"id": "teras", "name": "TERAS", "x": 3500, "y": 2000, "lvl": -150, "area": 6.2, "zone": "publik", "b": [150, 1500, 6850, 2500], "akses": "Publik – tamu & keluarga; membagi dua pintu: P1 (tamu) dan P2 (keluarga)"}, {"id": "tamu", "name": "R. TAMU", "x": 1486, "y": 4041, "lvl": 0, "area": 8.35, "zone": "publik", "b": [75, 2500, 3300, 6000], "akses": "TAMU – satu-satunya ruang tamu; pintu P3 ke foyer dikunci, hanya tuan rumah"}, {"id": "wctamu", "name": "WC TAMU", "x": 2650, "y": 5250, "lvl": -30, "area": 1.55, "zone": "publik", "b": [2000, 4500, 3300, 6000], "akses": "TAMU – hanya dari R. Tamu"}, {"id": "foyer", "name": "FOYER KELUARGA", "x": 3950, "y": 4250, "lvl": 0, "area": 3.94, "zone": "semi", "b": [3300, 2500, 4600, 6000], "akses": "Keluarga – pintu P2 dari teras; rak sepatu; penghubung ke R. Tamu (P3)"}, {"id": "kt2", "name": "KT. ANAK", "x": 5762, "y": 4250, "lvl": 0, "area": 7.29, "zone": "privat", "b": [4600, 2500, 6925, 6000], "akses": "Privat – dari foyer keluarga"}, {"id": "taman", "name": "TAMAN DALAM", "x": 1688, "y": 7500, "lvl": -200, "area": 8.76, "zone": "taman", "b": [75, 6000, 3300, 9000], "akses": "Keluarga – dari R. Keluarga (pintu geser kaca); dilihat KT. Utama; R. Tamu hanya dapat cahaya"}, {"id": "rk", "name": "R. KELUARGA + MAKAN", "x": 5112, "y": 7500, "lvl": 0, "area": 10.25, "zone": "semi", "b": [3300, 6000, 6925, 9000], "akses": "Keluarga – pusat rumah; terbuka ke dapur & taman"}, {"id": "kt1", "name": "KT. UTAMA", "x": 1688, "y": 10750, "lvl": 0, "area": 10.3, "zone": "privat", "b": [75, 9000, 3300, 12500], "akses": "Privat – dari hall; jendela ke taman & halaman servis"}, {"id": "hall", "name": "HALL", "x": 3950, "y": 9850, "lvl": 0, "area": 1.87, "zone": "semi", "b": [3300, 9000, 4600, 10700], "akses": "Keluarga – antara R. Keluarga, KT. Utama, KM"}, {"id": "km", "name": "KM/WC", "x": 3950, "y": 11600, "lvl": -30, "area": 1.9, "zone": "servis", "b": [3300, 10700, 4600, 12500], "akses": "Keluarga – dari hall"}, {"id": "dapur", "name": "DAPUR", "x": 5762, "y": 10750, "lvl": 0, "area": 7.45, "zone": "servis", "b": [4600, 9000, 6925, 12500], "akses": "Keluarga – terbuka ke R. Keluarga; pintu P6 ke halaman servis"}, {"id": "servis", "name": "HALAMAN SERVIS", "x": 3500, "y": 13175, "lvl": -300, "area": 8.54, "zone": "servis", "b": [150, 12500, 6850, 13850], "akses": "Keluarga – cuci & jemur, tandon, unit AC luar; dari dapur"}], "furn": [{"face": "n", "k": "cabinet", "x": 250, "y": 2650, "w": 1300, "d": 350, "h": 700, "mat": "wood", "label": "bufet"}, {"face": "s", "k": "sofa", "x": 1300, "y": 3650, "w": 1850, "d": 780, "h": 800, "mat": "fabric", "label": "sofa 3 dudukan", "back": "n"}, {"face": "s", "k": "toilet", "x": 2850, "y": 5250, "w": 380, "d": 600, "h": 400, "mat": "ceramic"}, {"face": "n", "k": "sink", "x": 2100, "y": 4600, "w": 450, "d": 350, "h": 850, "mat": "ceramic"}, {"face": "e", "k": "cabinet", "x": 3390, "y": 4000, "w": 300, "d": 1700, "h": 1000, "mat": "wood", "label": "rak sepatu"}, {"face": "s", "k": "bed", "x": 5800, "y": 2650, "w": 1000, "d": 2000, "h": 450, "mat": "bed", "label": "1000x2000"}, {"face": "e", "k": "wardrobe", "x": 4700, "y": 2600, "w": 550, "d": 1200, "h": 2100, "mat": "wood"}, {"face": "e", "k": "desk", "x": 4700, "y": 4100, "w": 500, "d": 900, "h": 750, "mat": "wood", "label": "meja belajar"}, {"face": "w", "k": "sofa", "x": 6000, "y": 6450, "w": 800, "d": 1900, "h": 800, "mat": "fabric", "label": "sofa"}, {"k": "table", "x": 5300, "y": 6850, "w": 600, "d": 1000, "h": 420, "mat": "wood"}, {"face": "n", "k": "cabinet", "x": 4800, "y": 6100, "w": 1100, "d": 350, "h": 550, "mat": "wood", "label": "rak TV"}, {"face": "s", "k": "counter", "x": 5450, "y": 8550, "w": 1400, "d": 450, "h": 1050, "mat": "stone", "label": "meja bar / makan"}, {"k": "stool", "x": 5700, "y": 8050, "w": 380, "d": 380, "h": 650, "mat": "wood"}, {"k": "stool", "x": 6300, "y": 8050, "w": 380, "d": 380, "h": 650, "mat": "wood"}, {"face": "w", "k": "counter", "x": 6250, "y": 9600, "w": 600, "d": 2750, "h": 850, "mat": "stone", "label": "meja dapur"}, {"face": "s", "k": "counter", "x": 5650, "y": 11800, "w": 600, "d": 600, "h": 850, "mat": "stone"}, {"face": "s", "k": "fridge", "x": 5550, "y": 9650, "w": 650, "d": 650, "h": 1700, "mat": "metal", "label": "kulkas"}, {"face": "e", "k": "bed", "x": 150, "y": 9900, "w": 2000, "d": 1600, "h": 450, "mat": "bed", "label": "1600x2000", "rot": true}, {"face": "e", "k": "nightstand", "x": 150, "y": 9450, "w": 450, "d": 400, "h": 500, "mat": "wood"}, {"face": "e", "k": "nightstand", "x": 150, "y": 11550, "w": 450, "d": 400, "h": 500, "mat": "wood"}, {"face": "w", "k": "wardrobe", "x": 2650, "y": 10350, "w": 560, "d": 1800, "h": 2100, "mat": "wood"}, {"face": "w", "k": "toilet", "x": 4150, "y": 10850, "w": 380, "d": 600, "h": 400, "mat": "ceramic"}, {"k": "shower", "x": 3390, "y": 11550, "w": 1130, "d": 870, "h": 20, "mat": "tile", "label": "shower"}, {"face": "e", "k": "sink", "x": 3390, "y": 10800, "w": 350, "d": 450, "h": 850, "mat": "ceramic"}, {"face": "n", "k": "washer", "x": 5900, "y": 12700, "w": 600, "d": 600, "h": 850, "mat": "metal", "label": "mesin cuci"}, {"k": "tank", "x": 250, "y": 12700, "w": 900, "d": 900, "h": 1100, "mat": "tank", "label": "tandon 550 L"}], "garden": {"tree": [950, 8050, 800], "pond": [[1900, 6300], [3050, 6300], [3050, 7500], [2550, 7500], [2550, 7000], [1900, 7000]], "stones": [[2750, 7950], [2150, 8150], [1600, 8550]], "shrubs": [[350, 6350, 200], [330, 6800, 170]], "gravel": [150, 8050, 900, 8925]}, "site": {"floors": [[75, 2500, 6925, 6000], [3300, 6000, 6925, 9000], [75, 9000, 6925, 12500]], "taman": [75, 6000, 3300, 9000], "build_end": 12500, "rear": {"y0": 12575, "kind": "servis", "label": "halaman servis"}, "gables": [{"x0": 150, "x1": 6850, "y0": 1200, "y1": 6300, "ridge": 3750.0, "eave_z": 3450}, {"x0": 150, "x1": 6850, "y0": 8700, "y1": 12800, "ridge": 10750.0, "eave_z": 3450}], "flats": [{"x0": 3300, "x1": 6850, "y0": 6000, "y1": 9000, "z": 3650, "sky": [4000, 6500, 6200, 8500]}], "ceilings": [[75, 2500, 6925, 6000], [75, 9000, 6925, 12500]], "accent": [3225, 4675], "kisi": [4900, 6700], "lamps": [2500, 4000], "pots": [[1750, 2250, 170, 900], [3300, 2200, 150, 800], [6650, 6230, 170, 1300]], "rugs": [[4750, 6700, 5950, 8000], [1350, 2950, 3100, 3550]], "tour": [["Jalan", 3500, -3600, 0, 0], ["Teras", 5900, 1650, 55, 0.05], ["R. Tamu", 700, 3350, -45, -0.2], ["Foyer", 3950, 2800, 0, -0.05], ["R. Keluarga", 5000, 7850, 105, -0.15], ["Taman dalam", 2650, 8600, 155, -0.28], ["Dapur", 4950, 9300, -65, -0.2], ["KT. Utama", 2750, 9650, 50, -0.15], ["KT. Anak", 4950, 5650, -150, -0.2], ["KM", 3950, 10250, 0, -0.25], ["Halaman servis", 1300, 13250, -90, -0.1]], "grid_x": [0, 3300, 4600, 7000], "grid_y": [0, 1500, 2500, 6000, 9000, 12500, 14000]}} ?? await (await fetch('data/house_' + DID + '.json')).json();
+const D = {"id": "t60", "name": "Tipe 60 · desain penuh", "area": 60.1, "walls": [{"id": "W-pagar-samping-barat-depan", "a": [75, 75], "b": [75, 1500], "kind": "fence_side", "t": 150, "openings": [], "h": 1800}, {"id": "W-barat", "a": [75, 1500], "b": [75, 12500], "kind": "party", "t": 150, "openings": [], "h": null}, {"id": "W-pagar-samping-barat-blk", "a": [75, 12500], "b": [75, 13925], "kind": "fence_side", "t": 150, "openings": [], "h": 2200}, {"id": "W-pagar-samping-timur-depan", "a": [6925, 75], "b": [6925, 1500], "kind": "fence_side", "t": 150, "openings": [], "h": 1800}, {"id": "W-timur", "a": [6925, 1500], "b": [6925, 12500], "kind": "party", "t": 150, "openings": [], "h": null}, {"id": "W-pagar-samping-timur-blk", "a": [6925, 12500], "b": [6925, 13925], "kind": "fence_side", "t": 150, "openings": [], "h": 2200}, {"id": "PAGAR-DEPAN", "a": [150, 75], "b": [6850, 75], "kind": "fence_front", "t": 150, "openings": [{"type": "gate", "s": 3300, "e": 6000}], "h": 1800}, {"id": "PAGAR-BELAKANG", "a": [150, 13925], "b": [6850, 13925], "kind": "fence_rear", "t": 150, "openings": [], "h": 2200}, {"id": "W-depan", "a": [150, 2500], "b": [6850, 2500], "kind": "house", "t": 150, "openings": [{"type": "window", "s": 350, "e": 1650, "sill": 900, "head": 2400, "tag": "J1"}, {"type": "door", "s": 1900, "e": 3100, "leaves": 2, "swing": 1, "hinge": "s", "head": 2400, "tag": "P1"}, {"type": "door", "s": 3550, "e": 4450, "leaves": 1, "swing": 1, "hinge": "e", "head": 2400, "tag": "P2"}, {"type": "window", "s": 5000, "e": 6500, "sill": 900, "head": 2400, "tag": "J2"}], "h": null}, {"id": "W-tamu-taman", "a": [150, 6000], "b": [3300, 6000], "kind": "house", "t": 150, "openings": [{"type": "highwin", "s": 400, "e": 1800, "sill": 1900, "head": 2600, "tag": "JA"}, {"type": "highwin", "s": 2350, "e": 2950, "sill": 1900, "head": 2400, "tag": "JA"}], "h": null}, {"id": "W-kt2-rk", "a": [4600, 6000], "b": [6850, 6000], "kind": "house", "t": 150, "openings": [], "h": null}, {"id": "W-tamu-foyer", "a": [3300, 2500], "b": [3300, 6000], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 2900, "e": 3700, "leaves": 1, "swing": 1, "hinge": "s", "head": 2400, "tag": "P3"}], "h": null}, {"id": "W-taman-rk", "a": [3300, 6000], "b": [3300, 9000], "kind": "house", "t": 150, "openings": [{"type": "slide", "s": 6150, "e": 8850, "sill": 0, "head": 2400, "tag": "PG", "open": "n"}], "h": null}, {"id": "W-kt1-hall", "a": [3300, 9000], "b": [3300, 12500], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 9300, "e": 10100, "leaves": 1, "swing": -1, "hinge": "s", "head": 2400, "tag": "P4"}], "h": null}, {"id": "W-foyer-kt2", "a": [4600, 2500], "b": [4600, 6000], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 5000, "e": 5800, "leaves": 1, "swing": 1, "hinge": "e", "head": 2400, "tag": "P4"}], "h": null}, {"id": "W-taman-kt1", "a": [150, 9000], "b": [3300, 9000], "kind": "house", "t": 150, "openings": [{"type": "window", "s": 500, "e": 2600, "sill": 900, "head": 2400, "tag": "J3"}], "h": null}, {"id": "W-hall-dapur", "a": [4600, 9075], "b": [4600, 12500], "kind": "house", "t": 150, "openings": [], "h": null}, {"id": "W-hall-km", "a": [3300, 10700], "b": [4600, 10700], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 3500, "e": 4200, "leaves": 1, "swing": -1, "hinge": "s", "head": 2100, "tag": "P5"}], "h": null}, {"id": "W-belakang", "a": [150, 12500], "b": [6850, 12500], "kind": "house", "t": 150, "openings": [{"type": "window", "s": 800, "e": 2400, "sill": 900, "head": 2400, "tag": "J4"}, {"type": "window", "s": 3600, "e": 4300, "sill": 1600, "head": 2200, "tag": "J5"}, {"type": "door", "s": 4800, "e": 5600, "leaves": 1, "swing": -1, "hinge": "s", "head": 2400, "tag": "P6"}, {"type": "window", "s": 5900, "e": 6700, "sill": 1050, "head": 2200, "tag": "J6"}], "h": null}, {"id": "W-wc-1", "a": [2000, 4500], "b": [2000, 6000], "kind": "house", "t": 150, "openings": [{"type": "door", "s": 4700, "e": 5400, "leaves": 1, "swing": -1, "hinge": "e", "head": 2100, "tag": "P5"}], "h": null}, {"id": "W-wc-2", "a": [2000, 4500], "b": [3300, 4500], "kind": "house", "t": 150, "openings": [], "h": null}], "rooms": [{"id": "halaman", "name": "HALAMAN DEPAN", "x": 3500, "y": 825, "lvl": -300, "area": 9.04, "zone": "luar", "b": [150, 150, 6850, 1500], "akses": "Publik – dari jalan lewat pagar (parkir motor, taman kecil, bak kontrol septic)"}, {"id": "teras", "name": "TERAS", "x": 3500, "y": 2000, "lvl": -150, "area": 6.2, "zone": "publik", "b": [150, 1500, 6850, 2500], "akses": "Publik – tamu & keluarga; membagi dua pintu: P1 (tamu) dan P2 (keluarga)"}, {"id": "tamu", "name": "R. TAMU", "x": 1486, "y": 4041, "lvl": 0, "area": 8.35, "zone": "publik", "b": [75, 2500, 3300, 6000], "akses": "TAMU – satu-satunya ruang tamu; pintu P3 ke foyer dikunci, hanya tuan rumah"}, {"id": "wctamu", "name": "WC TAMU", "x": 2650, "y": 5250, "lvl": -30, "area": 1.55, "zone": "publik", "b": [2000, 4500, 3300, 6000], "akses": "TAMU – hanya dari R. Tamu"}, {"id": "foyer", "name": "FOYER KELUARGA", "x": 3950, "y": 4250, "lvl": 0, "area": 3.94, "zone": "semi", "b": [3300, 2500, 4600, 6000], "akses": "Keluarga – pintu P2 dari teras; rak sepatu; penghubung ke R. Tamu (P3)"}, {"id": "kt2", "name": "KT. ANAK", "x": 5762, "y": 4250, "lvl": 0, "area": 7.29, "zone": "privat", "b": [4600, 2500, 6925, 6000], "akses": "Privat – dari foyer keluarga"}, {"id": "taman", "name": "TAMAN DALAM", "x": 1688, "y": 7500, "lvl": -200, "area": 8.76, "zone": "taman", "b": [75, 6000, 3300, 9000], "akses": "Keluarga – dari R. Keluarga (pintu geser kaca); dilihat KT. Utama; R. Tamu hanya dapat cahaya"}, {"id": "rk", "name": "R. KELUARGA + MAKAN", "x": 5112, "y": 7500, "lvl": 0, "area": 10.25, "zone": "semi", "b": [3300, 6000, 6925, 9000], "akses": "Keluarga – pusat rumah; terbuka ke dapur & taman"}, {"id": "kt1", "name": "KT. UTAMA", "x": 1688, "y": 10750, "lvl": 0, "area": 10.3, "zone": "privat", "b": [75, 9000, 3300, 12500], "akses": "Privat – dari hall; jendela ke taman & halaman servis"}, {"id": "hall", "name": "HALL", "x": 3950, "y": 9850, "lvl": 0, "area": 1.87, "zone": "semi", "b": [3300, 9000, 4600, 10700], "akses": "Keluarga – antara R. Keluarga, KT. Utama, KM"}, {"id": "km", "name": "KM/WC", "x": 3950, "y": 11600, "lvl": -30, "area": 1.9, "zone": "servis", "b": [3300, 10700, 4600, 12500], "akses": "Keluarga – dari hall"}, {"id": "dapur", "name": "DAPUR", "x": 5762, "y": 10750, "lvl": 0, "area": 7.45, "zone": "servis", "b": [4600, 9000, 6925, 12500], "akses": "Keluarga – terbuka ke R. Keluarga; pintu P6 ke halaman servis"}, {"id": "servis", "name": "HALAMAN SERVIS", "x": 3500, "y": 13175, "lvl": -300, "area": 8.54, "zone": "servis", "b": [150, 12500, 6850, 13850], "akses": "Keluarga – cuci & jemur, tandon, unit AC luar; dari dapur"}], "furn": [{"face": "n", "k": "cabinet", "x": 250, "y": 2650, "w": 1300, "d": 350, "h": 700, "mat": "wood", "label": "bufet"}, {"face": "s", "k": "sofa", "x": 1300, "y": 3600, "w": 1850, "d": 780, "h": 800, "mat": "fabric", "label": "sofa 3 dudukan", "back": "n"}, {"face": "s", "k": "toilet", "x": 2800, "y": 5325, "w": 380, "d": 600, "h": 400, "mat": "ceramic"}, {"face": "s", "k": "sink", "x": 2150, "y": 5575, "w": 450, "d": 350, "h": 850, "mat": "ceramic"}, {"face": "e", "k": "cabinet", "x": 3390, "y": 4000, "w": 300, "d": 1700, "h": 1000, "mat": "wood", "label": "rak sepatu"}, {"face": "s", "k": "bed", "x": 5800, "y": 2650, "w": 1000, "d": 2000, "h": 450, "mat": "bed", "label": "1000x2000"}, {"face": "e", "k": "wardrobe", "x": 4700, "y": 2600, "w": 550, "d": 1200, "h": 2100, "mat": "wood"}, {"face": "e", "k": "desk", "x": 4700, "y": 4100, "w": 500, "d": 900, "h": 750, "mat": "wood", "label": "meja belajar"}, {"face": "w", "k": "sofa", "x": 6050, "y": 6250, "w": 800, "d": 1700, "h": 800, "mat": "fabric", "label": "sofa"}, {"k": "table", "x": 5250, "y": 6700, "w": 450, "d": 800, "h": 420, "mat": "wood"}, {"face": "n", "k": "cabinet", "x": 4650, "y": 6100, "w": 500, "d": 350, "h": 900, "mat": "wood", "label": "rak buku"}, {"face": "s", "k": "counter", "x": 5450, "y": 8550, "w": 1400, "d": 450, "h": 1050, "mat": "stone", "label": "meja bar / makan"}, {"k": "stool", "x": 5700, "y": 8050, "w": 380, "d": 380, "h": 650, "mat": "wood"}, {"k": "stool", "x": 6300, "y": 8050, "w": 380, "d": 380, "h": 650, "mat": "wood"}, {"face": "w", "k": "counter", "x": 6250, "y": 9600, "w": 600, "d": 2750, "h": 850, "mat": "stone", "label": "meja dapur"}, {"face": "s", "k": "counter", "x": 5650, "y": 11800, "w": 600, "d": 600, "h": 850, "mat": "stone"}, {"face": "s", "k": "fridge", "x": 5550, "y": 9650, "w": 650, "d": 650, "h": 1700, "mat": "metal", "label": "kulkas"}, {"face": "e", "k": "bed", "x": 150, "y": 9900, "w": 2000, "d": 1600, "h": 450, "mat": "bed", "label": "1600x2000", "rot": true}, {"face": "e", "k": "nightstand", "x": 150, "y": 9450, "w": 450, "d": 400, "h": 500, "mat": "wood"}, {"face": "e", "k": "nightstand", "x": 150, "y": 11550, "w": 450, "d": 400, "h": 500, "mat": "wood"}, {"face": "w", "k": "wardrobe", "x": 2650, "y": 10350, "w": 560, "d": 1800, "h": 2100, "mat": "wood"}, {"face": "w", "k": "toilet", "x": 4140, "y": 11750, "w": 380, "d": 600, "h": 400, "mat": "ceramic"}, {"k": "shower", "x": 3390, "y": 11700, "w": 710, "d": 720, "h": 20, "mat": "tile", "label": "shower"}, {"face": "e", "k": "sink", "x": 3390, "y": 10850, "w": 310, "d": 450, "h": 850, "mat": "ceramic"}, {"face": "n", "k": "washer", "x": 5900, "y": 12700, "w": 600, "d": 600, "h": 850, "mat": "metal", "label": "mesin cuci"}, {"k": "tank", "x": 250, "y": 12700, "w": 900, "d": 900, "h": 1100, "mat": "tank", "label": "tandon 550 L"}], "garden": {"tree": [950, 8050, 800], "pond": [[1900, 6300], [3050, 6300], [3050, 7500], [2550, 7500], [2550, 7000], [1900, 7000]], "stones": [[2750, 7950], [2150, 8150], [1600, 8550]], "shrubs": [[350, 6350, 200], [330, 6800, 170]], "gravel": [150, 8050, 900, 8925]}, "site": {"floors": [[75, 2500, 6925, 6000], [3300, 6000, 6925, 9000], [75, 9000, 6925, 12500]], "taman": [75, 6000, 3300, 9000], "build_end": 12500, "rear": {"y0": 12575, "kind": "servis", "label": "halaman servis"}, "gables": [{"x0": 150, "x1": 6850, "y0": 1200, "y1": 6300, "ridge": 3750.0, "eave_z": 3450}, {"x0": 150, "x1": 6850, "y0": 8700, "y1": 12800, "ridge": 10750.0, "eave_z": 3450}], "flats": [{"x0": 3300, "x1": 6850, "y0": 6000, "y1": 9000, "z": 3650, "sky": [4000, 6500, 6200, 8500]}], "ceilings": [[75, 2500, 6925, 6000], [75, 9000, 6925, 12500]], "accent": [3225, 4675], "kisi": [4900, 6700], "lamps": [2500, 4000], "pots": [[1750, 2250, 170, 900], [3300, 2200, 150, 800], [6650, 6080, 150, 1200]], "rugs": [[4750, 6700, 5950, 8000], [1350, 2950, 3100, 3550]], "tour": [["Jalan", 3500, -3600, 0, 0], ["Teras", 5900, 1650, 55, 0.05], ["R. Tamu", 700, 3350, -45, -0.2], ["Foyer", 3950, 2800, 0, -0.05], ["R. Keluarga", 5000, 7850, 105, -0.15], ["Taman dalam", 2650, 8600, 155, -0.28], ["Dapur", 4950, 9300, -65, -0.2], ["KT. Utama", 2750, 9650, 50, -0.15], ["KT. Anak", 4950, 5650, -150, -0.2], ["KM", 3950, 10250, 0, -0.25], ["Halaman servis", 1500, 13250, -90, -0.1]], "grid_x": [0, 3300, 4600, 7000], "grid_y": [0, 1500, 2500, 6000, 9000, 12500, 14000]}} ?? await (await fetch('data/house_' + DID + '.json')).json();
 const ST = D.site, BE = ST.build_end, TM = ST.taman;
 if (D.name && document.getElementById('dtitle')) { document.getElementById('dtitle').textContent = 'Rumah Taman Dalam · ' + D.name.split(' ·')[0]; document.title = 'Jelajah 3D — ' + D.name; }
 const inRect = (x, y, r) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
@@ -354,7 +358,10 @@ const inPond = (x, y, m = 0) => { let c = false; for (let i = 0, j = pond.length
   if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } if (c || !m) return c;
   for (const [dx, dy] of [[m, 0], [-m, 0], [0, m], [0, -m]]) if (inPond(x + dx, y + dy)) return true; return false; };
 { const sh = new THREE.Shape(pond.map(([x, y]) => new THREE.Vector2(M(x), M(y)))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, MAT.felt); m.position.y = M(40); m.receiveShadow = true; house.add(m); } // dasar kolam
+    const pb = tex((g2, s) => { g2.fillStyle = '#6f9aa3'; g2.fillRect(0, 0, s, s); for (let i = 0; i < 900; i++) { const r = 3 + rnd() * 9, v = 120 + rnd() * 90 | 0;
+    g2.fillStyle = `rgb(${v * .8 | 0},${v | 0},${v * 1.02 | 0})`; g2.beginPath(); g2.ellipse(rnd() * s, rnd() * s, r, r * .7, rnd() * 3, 0, 7); g2.fill(); } });
+  pb.repeat.set(3, 3); const uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i), -pp.getZ(i));
+  const m = new THREE.Mesh(g, mk({ map: pb, roughness: .9, color: '#cfe6ea' })); m.position.y = M(12); m.receiveShadow = true; house.add(m); } // dasar kolam (kerikil biru)
 const waterNormals = (() => { const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), img = g.createImageData(S, S);
   const WV = [[1, 2, 0], [3, 1, 1.3], [2, 5, 2.1], [5, 3, .7], [7, 6, 2.9], [4, 9, 1.7], [11, 4, .4], [9, 13, 2.2]];
   const H = (x, y) => { let h = 0; for (const [a, b, p] of WV) h += Math.sin(2 * Math.PI * (a * x + b * y) / S + p) / Math.sqrt(a * a + b * b); return h; };
@@ -363,10 +370,43 @@ const waterNormals = (() => { const S = 256, c = document.createElement('canvas'
     img.data[i] = (nx / l * .5 + .5) * 255; img.data[i + 1] = (ny / l * .5 + .5) * 255; img.data[i + 2] = (1 / l * .5 + .5) * 255; img.data[i + 3] = 255; }
   g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const pondShape = new THREE.Shape(D.garden.pond.map(([x, y]) => new THREE.Vector2(M(x), M(y))));
-const water = new Water(new THREE.ShapeGeometry(pondShape), { textureWidth: 512, textureHeight: 512, waterNormals,
-  sunDirection: sun.position.clone().normalize(), sunColor: 0xfff4e0, waterColor: 0x0f3a44, distortionScale: 2.4, fog: true });
-water.rotation.x = -Math.PI / 2; water.position.y = M(110); water.material.uniforms.size.value = 2.2; water.receiveShadow = false; house.add(water);
-TICK.push(dt => { water.material.uniforms.time.value += dt * .55; });
+// air biru transparan: riak dari normal map yang bergerak + pantulan lingkungan
+const waterMat = new THREE.MeshPhysicalMaterial({ color: '#2a86d8', transparent: true, opacity: .42, roughness: .05, metalness: 0, clearcoat: 1, clearcoatRoughness: .05,
+  normalMap: waterNormals, normalScale: new THREE.Vector2(.35, .35), envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide });
+const waterN2 = waterNormals.clone(); waterN2.needsUpdate = true; waterMat.clearcoatNormalMap = waterN2; waterMat.clearcoatNormalScale = new THREE.Vector2(.25, .25);
+const water = new THREE.Mesh(new THREE.ShapeGeometry(pondShape), waterMat);
+{ const uv = water.geometry.attributes.uv, pp = water.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) * 1.6, pp.getY(i) * 1.6); }
+water.rotation.x = -Math.PI / 2; water.position.y = M(110); water.renderOrder = 2; house.add(water);
+{ const sh = new THREE.Mesh(new THREE.ShapeGeometry(pondShape), new THREE.MeshBasicMaterial({ color: '#1659b8', transparent: true, opacity: .3, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = M(30); house.add(sh); }   // warna kedalaman
+TICK.push(dt => { waterNormals.offset.x += dt * .018; waterNormals.offset.y += dt * .011; waterN2.offset.x -= dt * .013; waterN2.offset.y += dt * .017; });
+// ikan koi berenang (jalur acak di dalam kolam, ekor mengibas)
+{ const koiTex = c => tex((g2, s) => { g2.fillStyle = c[0]; g2.fillRect(0, 0, s, s); g2.fillStyle = c[1];
+      for (let i = 0; i < 5; i++) { g2.beginPath(); g2.ellipse(rnd() * s, rnd() * s, 18 + rnd() * 30, 12 + rnd() * 20, rnd() * 3, 0, 7); g2.fill(); } }, 128);
+  const COLS = [['#f26b1d', '#ffffff'], ['#ffffff', '#e8461f'], ['#f7a21b', '#ffe9c4'], ['#e33b2e', '#1d1d1b'], ['#fff3d6', '#f08a24']];
+  const area = Math.abs(THREE.ShapeUtils.area(pond.map(([x, y]) => new THREE.Vector2(x, y)))) / 1e6, NF = Math.max(3, Math.min(7, Math.round(area * 6)));
+  const rndIn = () => { for (let k = 0; k < 200; k++) { const x = PB[0] + rnd() * (PB[2] - PB[0]), y = PB[1] + rnd() * (PB[3] - PB[1]); if (inPond(x, y) && !inPond(x, y, 90) === false) return [x, y]; } return [(PB[0] + PB[2]) / 2, (PB[1] + PB[3]) / 2]; };
+  const inner = (x, y) => inPond(x, y) && inPond(x + 70, y) && inPond(x - 70, y) && inPond(x, y + 70) && inPond(x, y - 70);
+  const pick = () => { for (let k = 0; k < 300; k++) { const x = PB[0] + rnd() * (PB[2] - PB[0]), y = PB[1] + rnd() * (PB[3] - PB[1]); if (inner(x, y)) return [x, y]; } return rndIn(); };
+  const fish = [];
+  for (let i = 0; i < NF; i++) {
+    const c = COLS[i % COLS.length], mat = mk({ map: koiTex(c), roughness: .45, envMapIntensity: .6 }), g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat); body.scale.set(.028, .018, .075); g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mat); head.scale.set(.022, .016, .03); head.position.z = .06; g.add(head);
+    const tg = new THREE.Group(); tg.position.z = -.07; g.add(tg);
+    const tail = new THREE.Mesh(new THREE.PlaneGeometry(.06, .06), mk({ color: c[0], transparent: true, opacity: .85, side: THREE.DoubleSide, roughness: .5 }));
+    tail.rotation.x = -Math.PI / 2; tail.position.z = -.03; tail.scale.set(1, .8, 1); tg.add(tail);
+    for (const sgn of [-1, 1]) { const fin = new THREE.Mesh(new THREE.CircleGeometry(.018, 8), tail.material); fin.position.set(sgn * .026, -.004, .02); fin.rotation.set(-Math.PI / 2, 0, sgn * .6); g.add(fin); }
+    const s = 1.1 + rnd() * .5; g.scale.setScalar(s); house.add(g);
+    const [x, y] = pick(); fish.push({ g, tg, x, y, h: rnd() * 6.28, t: pick(), sp: 90 + rnd() * 70, ph: rnd() * 10, z: 78 + rnd() * 18 });
+  }
+  TICK.push(dt => { for (const f of fish) {
+    let dx = f.t[0] - f.x, dy = f.t[1] - f.y; const dist = Math.hypot(dx, dy); if (dist < 60) { f.t = pick(); continue; }
+    const want = Math.atan2(dx, dy); let dh = want - f.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); f.h += Math.max(-1.6 * dt, Math.min(1.6 * dt, dh));
+    const sp = f.sp * (Math.abs(dh) > 1 ? .5 : 1), nx = f.x + Math.sin(f.h) * sp * dt, ny = f.y + Math.cos(f.h) * sp * dt;
+    if (inner(nx, ny)) { f.x = nx; f.y = ny; } else { f.t = pick(); }
+    f.g.position.copy(V(f.x, f.y, f.z + Math.sin(timeU.value * 1.3 + f.ph) * 6)); f.g.rotation.y = Math.PI - f.h;
+    f.tg.rotation.y = Math.sin(timeU.value * 9 + f.ph) * .55; } }); }
 for (let i = 0; i < pond.length; i++) { const a = pond[i], b = pond[(i + 1) % pond.length];
   addBox(house, Math.min(a[0], b[0]) - 60, Math.min(a[1], b[1]) - 60, 0, Math.max(a[0], b[0]) + 60, Math.max(a[1], b[1]) + 60, 160, 'stone', true, false);
   COL.push([Math.min(a[0], b[0]) - 60, Math.min(a[1], b[1]) - 60, Math.max(a[0], b[0]) + 60, Math.max(a[1], b[1]) + 60, 0, 1000]); }
@@ -522,7 +562,8 @@ function fillOpening(w, o, hz, c, z0, z1) {
   } else if (o.type === 'slide') {
     const m = (o.s + o.e) / 2;
     P(o.s, o.e, -45, 45, z1 - 40, z1, 'alu'); P(o.s, o.e, -45, 45, z0 - 5, z0 + 15, 'alu', false);
-    for (const [a, b, va, vb] of [[m - 60, o.e, -40, -10], [m - 60, o.e, 10, 40]]) {
+    const [pa, pb] = o.open === 'n' ? [o.s, m + 60] : [m - 60, o.e];   // dua daun kaca ditumpuk di sisi yang tertutup
+    for (const [a, b, va, vb] of [[pa, pb, -40, -10], [pa, pb, 10, 40]]) {
       P(a, b, va, vb, z0, z0 + 70, 'alu'); P(a, b, va, vb, z1 - 80, z1 - 40, 'alu');
       P(a, a + 55, va, vb, z0, z1 - 40, 'alu'); P(b - 55, b, va, vb, z0, z1 - 40, 'alu');
       P(a + 55, b - 55, va + 10, vb - 10, z0 + 70, z1 - 80, 'glass');
@@ -908,6 +949,9 @@ const mapBg = document.createElement('canvas'); mapBg.width = mc.width; mapBg.he
     let cur = Math.min(hz ? w.a[0] : w.a[1], hz ? w.b[0] : w.b[1]) - t; const end = Math.max(hz ? w.a[0] : w.a[1], hz ? w.b[0] : w.b[1]) + t;
     for (const o of [...w.openings].sort((p, q) => p.s - q.s)) { rect(cur, o.s); if (!['door', 'slide', 'gate'].includes(o.type)) { g.fillStyle = '#5aa0c8'; rect(o.s, o.e); g.fillStyle = w.kind.startsWith('fence') ? '#9a968f' : '#1d1d1b'; } cur = o.e; }
     rect(cur, end); } }
+{ const g = mapBg.getContext('2d'); g.fillStyle = '#1d1d1b'; g.font = 'bold 15px Helvetica,Arial'; g.textAlign = 'left';
+  g.beginPath(); g.moveTo(8, 18); g.lineTo(22, 11); g.lineTo(22, 25); g.fill(); g.fillText('U', 26, 23);
+  g.font = '11px Helvetica,Arial'; g.fillStyle = '#5f5b55'; g.textAlign = 'center'; g.fillText('BARAT · gang', mc.width / 2, mc.height - 4); }
 function drawMap() {
   mx.drawImage(mapBg, 0, 0);
   const [px, py] = mp(player.x, player.y);
@@ -933,6 +977,7 @@ addEventListener('resize', resize);
 document.getElementById('load').remove();
 setMode('orbit');
 if (EMBED) { $('bFs').remove(); $('bClose').remove(); document.querySelectorAll('#otools button').forEach(b => { if (b.textContent.includes('Beranda')) b.remove(); }); $('start').classList.add('hide'); toast('Pilih Maket atau Jelajah di kanan atas. Tombol ⛶ untuk layar penuh.', 5000); }
+window.__cam = (p, tg, roof = false) => { setMode('orbit'); camera.position.set(...p); controls.target.set(...tg); controls.autoRotate = false; setRoof(roof); };
 window.__view = (k, roof, lab) => { setMode('orbit'); const [p, t] = views[k]; camera.position.set(...p); controls.target.set(...t); setRoof(roof); setLabels(lab); };
 window.__plan = (W, H) => {
   renderer.setAnimationLoop(null); roofG.visible = false; ceilG.visible = false; ringG.visible = false; labels.visible = false; neigh.visible = false;
@@ -943,6 +988,161 @@ window.__plan = (W, H) => {
   renderer.toneMappingExposure = 1.25; scene.children.forEach(o => { if (o.isHemisphereLight) o.intensity = 1.35; });
   renderer.setSize(W, H, false); renderer.render(scene, cam); return 'ok'; };
 window.__tour = i => { const [, x, y, yd] = TOUR[i]; player.x = x; player.y = y; player.yaw = yd * Math.PI / 180; player.pitch = TOUR[i][4]; tp = null;  };
+
+// ---------- PENGHUNI: orang beraktivitas lalu-lalang (A* di grid 10 cm) + cek jalur ----------
+const PPL = (() => {
+  const CELL = 100, X0 = 0, Y0 = -600, NX = 71, NY = 147, PR = 200;   // radius badan 20 cm → butuh celah 40 cm
+  const idx = (i, j) => j * NX + i, cx = i => X0 + (i + .5) * CELL, cy = j => Y0 + (j + .5) * CELL;
+  const blocked = new Uint8Array(NX * NY);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const x = cx(i), y = cy(j); if (x < 160 || x > 6840 || y > 13840 || y < -500) blocked[idx(i, j)] = 1; }
+  for (const c of COL) {   // kotak tabrakan (dinding, perabot, pagar, kolam, pohon)
+    if (c[5] < 350 || c[4] > 1800) continue;   // abaikan yang rendah (karpet) & di atas kepala (ambang pintu)
+    const i0 = Math.max(0, Math.floor((c[0] - PR - X0) / CELL)), i1 = Math.min(NX - 1, Math.floor((c[2] + PR - X0) / CELL));
+    const j0 = Math.max(0, Math.floor((c[1] - PR - Y0) / CELL)), j1 = Math.min(NY - 1, Math.floor((c[3] + PR - Y0) / CELL));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = cx(i), y = cy(j);
+      const dx = Math.max(c[0] - x, 0, x - c[2]), dy = Math.max(c[1] - y, 0, y - c[3]); if (dx * dx + dy * dy < PR * PR) blocked[idx(i, j)] = 1; }
+  }
+  const cellOf = (x, y) => [Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / CELL))), Math.max(0, Math.min(NY - 1, Math.floor((y - Y0) / CELL)))];
+  const free = (x, y) => { const [i, j] = cellOf(x, y); return !blocked[idx(i, j)]; };
+  function nearestFree(x, y, maxR = 6) { const [i, j] = cellOf(x, y); if (!blocked[idx(i, j)]) return [i, j];
+    for (let r = 1; r <= maxR; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < NX && b < NY && !blocked[idx(a, b)]) return [a, b]; } return null; }
+  // jangkauan dari gerbang (flood fill) → untuk laporan
+  const reach = new Uint8Array(NX * NY); { const s = nearestFree(4600, 700); const q = [idx(...s)]; reach[q[0]] = 1;
+    while (q.length) { const k = q.pop(), i = k % NX, j = (k / NX) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj;
+      if (a < 0 || b < 0 || a >= NX || b >= NY) continue; const n = idx(a, b); if (!blocked[n] && !reach[n]) { reach[n] = 1; q.push(n); } } } }
+  function astar(sx, sy, tx, ty) {
+    const s = nearestFree(sx, sy), g = nearestFree(tx, ty); if (!s || !g) return null;
+    const S = idx(...s), G = idx(...g); if (!reach[S] || !reach[G]) return null;
+    const gS = new Float32Array(NX * NY).fill(1e9), came = new Int32Array(NX * NY).fill(-1), open = [S], inO = new Uint8Array(NX * NY); gS[S] = 0; inO[S] = 1;
+    const h = k => Math.hypot(k % NX - g[0], ((k / NX) | 0) - g[1]);
+    const f = new Float32Array(NX * NY).fill(1e9); f[S] = h(S);
+    while (open.length) { let bi = 0; for (let k = 1; k < open.length; k++) if (f[open[k]] < f[open[bi]]) bi = k; const cur = open[bi]; open[bi] = open[open.length - 1]; open.pop(); inO[cur] = 0;
+      if (cur === G) break; const i = cur % NX, j = (cur / NX) | 0;
+      for (const [di, dj, w] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]]) {
+        const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= NX || b >= NY) continue; const n = idx(a, b); if (blocked[n]) continue;
+        if (di && dj && (blocked[idx(i + di, j)] || blocked[idx(i, j + dj)])) continue;
+        const ng = gS[cur] + w; if (ng < gS[n]) { gS[n] = ng; came[n] = cur; f[n] = ng + h(n); if (!inO[n]) { inO[n] = 1; open.push(n); } } } }
+    if (came[G] < 0 && G !== S) return null;
+    const pts = []; for (let k = G; k !== -1; k = came[k]) pts.push([cx(k % NX), cy((k / NX) | 0)]); pts.reverse();
+    // tarik tali: buang titik yang masih bisa dilihat langsung
+    const los = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 40); for (let k = 1; k < n; k++) { if (!free(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; } return true; };
+    const out = [pts[0]]; let k = 0; while (k < pts.length - 1) { let m = pts.length - 1; while (m > k + 1 && !los(pts[k], pts[m])) m--; out.push(pts[m]); k = m; }
+    return out;
+  }
+  // titik aktivitas dari perabot & ruang
+  const FV = { s: [0, -1], n: [0, 1], e: [1, 0], w: [-1, 0] }, room = id => D.rooms.find(r => r.id === id);
+  const POI = [];
+  const add = (name, x, y, face, act, who, seat) => POI.push({ name, x, y, face, act, who, seat });
+  for (const f of D.furn) { const [fx, fy] = FV[f.face || 's'], c = [f.x + f.w / 2, f.y + f.d / 2], half = (fy ? f.d : f.w) / 2;
+    const front = k => [c[0] + fx * (half + k), c[1] + fy * (half + k)], look = Math.atan2(-fx, -fy);
+    const L = f.label || f.k;
+    if (f.k === 'fridge') add('ambil minum di kulkas', ...front(330), look, 'stand', 'kel');
+    if (f.k === 'counter' && /dapur/.test(L)) add('memasak', ...front(330), look, 'cook', 'kel');
+    if (f.k === 'washer') add('mencuci baju', ...front(330), look, 'stand', 'kel');
+    if (f.k === 'desk') add('belajar', ...front(330), look, 'stand', 'kel');
+    if (f.k === 'wardrobe') add('ambil baju', ...front(330), look, 'stand', 'kel');
+    if (f.k === 'sink' || f.k === 'toilet') { const r = D.rooms.filter(r => c[0] > r.b[0] && c[0] < r.b[2] && c[1] > r.b[1] && c[1] < r.b[3]).sort((p, q) => (p.b[2] - p.b[0]) * (p.b[3] - p.b[1]) - (q.b[2] - q.b[0]) * (q.b[3] - q.b[1]))[0];
+      add(r && r.id === 'wctamu' ? 'ke WC tamu' : 'ke kamar mandi', ...front(300), look, 'stand', r && r.id === 'wctamu' ? 'tamu' : 'kel'); }
+    if (f.k === 'sofa') { const len = (fy ? f.w : f.d) / 2, ld = fy ? [1, 0] : [0, 1];
+      const cands = [front(380), ...[-700, 700].map(s => { const p2 = front(380); return [p2[0] + ld[0] * s, p2[1] + ld[1] * s]; }), [c[0] + ld[0] * (len + 330), c[1] + ld[1] * (len + 330)], [c[0] - ld[0] * (len + 330), c[1] - ld[1] * (len + 330)]];
+      const app = cands.find(([x, y]) => { const c2 = nearestFree(x, y, 2); return c2 && reach[idx(...c2)]; }) || cands[0], seat = [c[0] + fx * half * .15, c[1] + fy * half * .15];
+      const inTamu = room('tamu') && c[0] < room('tamu').b[2] && c[1] < room('tamu').b[3] && c[1] > room('tamu').b[1];
+      add('duduk di sofa', ...app, Math.atan2(fx, fy), 'sit', D.id === 't60' && inTamu ? 'tamu' : 'kel', seat); }
+    if (f.k === 'bed') { const cand = [[f.x - 330, f.y + f.d / 2, Math.PI / 2], [f.x + f.w + 330, f.y + f.d / 2, -Math.PI / 2], [f.x + f.w / 2, f.y - 330, 0], [f.x + f.w / 2, f.y + f.d + 330, Math.PI]];
+      const ok = cand.find(([x, y]) => { const c2 = nearestFree(x, y, 2); return c2 && reach[idx(...c2)]; }) || cand[0]; add('istirahat di kamar', ok[0], ok[1], ok[2], 'stand', 'kel'); }
+  }
+  const tm = room('taman'); if (tm) add('bersantai di taman', (tm.b[0] + tm.b[2]) / 2 + 300, tm.b[3] - 500, Math.PI, 'stand', 'kel');
+  add('di teras', 5600, 2000, 0, 'stand', 'semua');
+  if (room('servis')) add('menjemur', 3300, room('servis').b[1] + 700, 0, 'stand', 'kel');
+  // laporan cek jalur
+  const report = POI.map(p => { const c = nearestFree(p.x, p.y, 3); return { p, ok: !!(c && reach[idx(...c)]) }; });
+  const bad = report.filter(r => !r.ok);
+  // ---- model orang (low-poly, berkaus warna) ----
+  const SKIN = ['#c68c5a', '#a86f44', '#e0b088', '#8d5a3b'], SHIRT = ['#2f7d3b', '#c0392b', '#2e6bb0', '#e0a21b', '#7d4aa8', '#1d1d1b'];
+  function person(i, kid, guest) {
+    const g = new THREE.Group(), h = kid ? .72 : 1, sm = mk({ color: SKIN[i % 4], roughness: .7 }), cm = mk({ color: guest ? '#6b655b' : SHIRT[i % 6], roughness: .8 }), pm = mk({ color: '#2b3442', roughness: .85 });
+    const part = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; return o; };
+    const hip = new THREE.Group(); hip.position.y = .9 * h; g.add(hip);
+    const torso = part(new THREE.CapsuleGeometry(.15 * h, .36 * h, 4, 10), cm, 0, .3 * h, 0); torso.scale.z = .7; hip.add(torso);
+    const head = part(new THREE.SphereGeometry(.105 * h, 14, 10), sm, 0, .68 * h, 0); hip.add(head);
+    const hair = part(new THREE.SphereGeometry(.11 * h, 12, 8, 0, 6.28, 0, 1.4), mk({ color: '#1b1410', roughness: .9 }), 0, .7 * h, -.01); hip.add(hair);
+    const legs = [], arms = [];
+    for (const s of [-1, 1]) {
+      const lg = new THREE.Group(); lg.position.set(s * .08 * h, 0, 0); hip.add(lg);
+      lg.add(part(new THREE.CapsuleGeometry(.06 * h, .62 * h, 3, 8), pm, 0, -.42 * h, 0)); lg.add(part(new THREE.BoxGeometry(.1 * h, .06, .2 * h), mk({ color: '#eee', roughness: .6 }), 0, -.87 * h, .04)); legs.push(lg);
+      const ar = new THREE.Group(); ar.position.set(s * .2 * h, .5 * h, 0); hip.add(ar);
+      ar.add(part(new THREE.CapsuleGeometry(.045 * h, .46 * h, 3, 8), cm, 0, -.26 * h, 0)); ar.add(part(new THREE.SphereGeometry(.05 * h, 8, 6), sm, 0, -.53 * h, 0)); arms.push(ar);
+    }
+    return { g, hip, legs, arms, h };
+  }
+  const grp = new THREE.Group(); grp.visible = false; scene.add(grp);
+  const agents = [];
+  const hasTamu = !!room('tamu');
+  const roles = [{ n: 'Ayah', kid: false }, { n: 'Ibu', kid: false }, { n: 'Anak', kid: true }];
+  if (D.area < 40) roles.pop();
+  if (hasTamu && D.id === 't60') roles.push({ n: 'Tamu', kid: false, guest: true });
+  roles.forEach((r, i) => {
+    const m = person(i, r.kid, r.guest); grp.add(m.g);
+    const list = POI.filter(p => r.guest ? (p.who === 'tamu' || p.who === 'semua') : (p.who !== 'tamu')).filter(p => report.find(q => q.p === p).ok);
+    const start = r.guest ? [4200, 800] : (list[i % Math.max(1, list.length)] || { x: 4200, y: 800 });
+    const a = { ...m, r, list, x: start.x ?? start[0], y: start.y ?? start[1], yaw: 0, path: null, k: 0, wait: 1 + i * 1.3, poi: null, phase: rnd() * 6, sit: 0, label: null };
+    agents.push(a);
+  });
+  // label nama + aktivitas
+  function tag(txt) { const c = document.createElement('canvas'); c.width = 384; c.height = 72; const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t2, depthTest: false, transparent: true })); s.scale.set(.95, .18, 1); s.renderOrder = 12; s.userData.c = c; s.userData.t = t2; grp.add(s); setTag(s, txt); return s; }
+  function setTag(s, txt) { const g2 = s.userData.c.getContext('2d'); g2.clearRect(0, 0, 384, 72); g2.fillStyle = 'rgba(29,29,27,.78)'; g2.beginPath(); g2.roundRect(4, 8, 376, 56, 20); g2.fill();
+    g2.fillStyle = '#fff'; g2.font = '600 28px Helvetica,Arial'; g2.textAlign = 'center'; g2.fillText(txt, 192, 46); s.userData.t.needsUpdate = true; }
+  agents.forEach(a => a.label = tag(a.r.n));
+  function next(a) {
+    const opts = a.list.filter(p => p !== a.poi && !agents.some(o => o !== a && o.poi === p)); if (!opts.length) { a.wait = 2; return; }
+    const p = opts[Math.floor(rnd() * opts.length)], path = astar(a.x, a.y, p.x, p.y);
+    if (!path) { a.wait = 1; return; }
+    a.poi = p; a.path = path.length > 1 ? path : null; a.k = 1; if (!a.path) a.wait = 4; setTag(a.label, `${a.r.n} · ${p.name}`);
+  }
+  function update(dt) {
+    if (!grp.visible) return;
+    for (const a of agents) {
+      let moving = false;
+      if (a.path) {
+        if (a.sit > 0) { a.sit = Math.max(0, a.sit - dt * 2.5); }
+        else if (!a.path[a.k]) { a.path = null; a.wait = 3; }
+        else { const tgt = a.path[a.k], dx = tgt[0] - a.x, dy = tgt[1] - a.y, d = Math.hypot(dx, dy), sp = (a.r.kid ? 1250 : 1100) * dt;
+          // hindari orang lain (tunggu sebentar bila terlalu dekat di depan)
+          const blockedBy = agents.find(o => o !== a && Math.hypot(o.x - a.x, o.y - a.y) < 420 && ((o.x - a.x) * dx + (o.y - a.y) * dy) > 0);
+          if (blockedBy && !blockedBy.path) { a.x += (-dy / (d || 1)) * sp * .4; a.y += (dx / (d || 1)) * sp * .4; }
+          if (d <= sp) { a.x = tgt[0]; a.y = tgt[1]; a.k++; if (a.k >= a.path.length) { a.path = null; a.wait = 5 + rnd() * 7; } }
+          else if (!(blockedBy && blockedBy.path && Math.hypot(blockedBy.x - a.x, blockedBy.y - a.y) < 330)) { a.x += dx / d * sp; a.y += dy / d * sp; moving = true; }
+          const want = Math.atan2(dx, dy); let dh = want - a.yaw; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.yaw += dh * Math.min(1, dt * 9); }
+      } else {
+        if (a.poi) { let dh = a.poi.face - a.yaw; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.yaw += dh * Math.min(1, dt * 5);
+          if (a.poi.act === 'sit') a.sit = Math.min(1, a.sit + dt * 2); }
+        a.wait -= dt; if (a.wait <= 0) next(a);
+      }
+      a.phase += dt * (moving ? 9 : 2);
+      const sw = moving ? Math.sin(a.phase) * .6 : 0, st = a.poi && !a.path ? a.poi.act : '';
+      a.legs[0].rotation.x = sw - a.sit * 1.5; a.legs[1].rotation.x = -sw - a.sit * 1.5;
+      a.arms[0].rotation.x = -sw * .8 + (st === 'cook' ? -1.1 + Math.sin(a.phase * 3) * .25 : 0) - a.sit * .4;
+      a.arms[1].rotation.x = sw * .8 + (st === 'cook' ? -1.0 : 0) - a.sit * .4;
+      let px = a.x, py = a.y; if (a.sit > 0 && a.poi && a.poi.seat) { px += (a.poi.seat[0] - a.poi.x) * a.sit; py += (a.poi.seat[1] - a.poi.y) * a.sit; }
+      const gz = groundZ(px, py);
+      a.g.position.copy(V(px, py, gz + (moving ? Math.abs(Math.sin(a.phase)) * 25 : 0) - a.sit * 430 * a.h)); a.g.rotation.y = a.yaw + Math.PI;
+      // badan menghadap arah jalan: local +z = depan → yaw plan (sin, cos) ke three (sin, -cos)
+      a.g.rotation.y = Math.PI - a.yaw;
+      a.label.position.copy(V(px, py, gz + 1950 * a.h - a.sit * 400));
+    }
+  }
+  TICK.push(update);
+  function setOn(v) { grp.visible = v; $('bPpl').classList.toggle('on', v); $('pplinfo').classList.toggle('hide', !v);
+    if (v) { agents.forEach((a, i) => { a.wait = .3 + i * .8; }); } }
+  $('pplinfo').innerHTML = `<b>Cek jalur (badan Ø 40 cm)</b><span>${bad.length ? `⚠ ${bad.length} titik tidak terjangkau: ${bad.map(r => r.p.name).join(', ')}` : `✓ ${report.length} titik aktivitas terjangkau dari gerbang, tidak ada yang terhalang`}</span>`;
+  $('bPpl').onclick = () => setOn(!grp.visible);
+  window.__grid = () => ({ NX, NY, b: Array.from(blocked), r: Array.from(reach) });
+  window.__camAt = i => { const a = agents[i]; const p = V(a.x - 1200, a.y - 1600, 2600); window.__cam([p.x, p.y, p.z], [M(a.x), 0.9, -M(a.y)]); return [a.r.n, Math.round(a.x), Math.round(a.y)]; };
+  window.__ppl = { report: report.map(r => ({ name: r.p.name, ok: r.ok, x: Math.round(r.p.x), y: Math.round(r.p.y) })), on: setOn, agents };
+  return { setOn };
+})();
 
 const clock = new THREE.Clock();
 let lastW = 0, lastH = 0;

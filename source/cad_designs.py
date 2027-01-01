@@ -72,7 +72,7 @@ def A01(d):
         msp.add_lwpolyline([(x, -350), (x, 1300)], dxfattribs={"layer": "A-ANNO", "color": 1})
         hh = msp.add_hatch(color=1, dxfattribs={"layer": "A-ANNO"}); hh.paths.add_polyline_path([(x - 90, 1150), (x + 90, 1150), (x, 1380)], is_closed=True)
     text(msp, "masuk", 2500, -420, 100, layer="A-ANNO", color=1, align=TA.TOP_CENTER)
-    text(msp, "JALAN / SISI DEPAN (asumsi: SELATAN)", 3500, -2300, 170, bold=True)
+    text(msp, "JALAN / GANG AKSES — SISI DEPAN MENGHADAP BARAT", 3500, -2300, 170, bold=True)
     text(msp, "PAGAR DEPAN h 1,80 m  –  pintu geser 2,70 m", 3500, -2650, 110)
     text(msp, "PAGAR BELAKANG h 2,20 m", 3500, 15220, 110)
     RX = 9400

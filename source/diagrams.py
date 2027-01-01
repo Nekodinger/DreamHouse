@@ -165,12 +165,15 @@ def iklim():
     # sun path arc (lat ~6°S): sun passes near zenith, north side Apr–Aug, south side Oct–Feb
     import numpy as np
     t = np.linspace(0, math.pi, 50)
-    ax.plot(3500 + 4400 * np.cos(t), 7000 + 1400 * np.sin(t), color="#E67E22", lw=1.5, ls="--")
-    ax.plot(3500 + 4400 * np.cos(t), 7000 - 1400 * np.sin(t), color="#F5B041", lw=1.2, ls=":")
-    ax.text(7400, 7300, "T\n(terbit)", fontsize=7, color="#E67E22", ha="center")
-    ax.text(-400, 7300, "B\n(terbenam)", fontsize=7, color="#E67E22", ha="center")
-    ax.text(3500, 8880, "lintasan matahari Apr–Agu (condong ke UTARA)", fontsize=6.3, color="#E67E22", ha="center")
-    ax.text(3500, 5480, "Okt–Feb (condong ke SELATAN)", fontsize=6.3, color="#B9770E", ha="center")
+    # lokasi Joglo: muka rumah menghadap BARAT → matahari terbit di belakang (atas), terbenam di depan (bawah)
+    ax.plot(3500 - 1500 * np.sin(t), 7000 + 7300 * np.cos(t), color="#E67E22", lw=1.5, ls="--")
+    ax.plot(3500 + 1500 * np.sin(t), 7000 + 7300 * np.cos(t), color="#F5B041", lw=1.2, ls=":")
+    ax.text(3500, 14020, "T (terbit)", fontsize=6.5, color="#E67E22", ha="center", bbox=dict(fc="white", ec="none", pad=1))
+    ax.text(5600, -350, "B (terbenam) — sore\nmenyinari fasad depan", fontsize=6.3, color="#C0392B", ha="center")
+    ax.text(1250, 11200, "Apr–Agu\ncondong\nke UTARA", fontsize=6.3, color="#E67E22", ha="center")
+    ax.text(5750, 11200, "Okt–Feb\ncondong\nke SELATAN", fontsize=6.3, color="#B9770E", ha="center")
+    ax.annotate("U", xy=(250, 13350), xytext=(1150, 13350), fontsize=9, weight="bold", ha="center", va="center",
+                arrowprops=dict(arrowstyle="-|>", color="#1d1d1b", lw=1.4))
     # wind arrows
     for x in (1200, 2500, 4000, 5600):
         arrow(ax, [(x, -700), (x, 1800)], "#2E86C1", lw=1.6)
@@ -181,7 +184,7 @@ def iklim():
     for y in (6900, 7800):
         ax.annotate("", xy=(1700, y + 900), xytext=(1700, y), arrowprops=dict(arrowstyle="-|>", color="#C0392B", lw=1.3))
     ax.text(1850, 7700, "efek\ncerobong", fontsize=6.5, color="#C0392B", ha="left")
-    ax.text(3500, -880, "angin masuk dari depan (pagar semi-transparan)", ha="center", fontsize=7, color="#2E86C1")
+    ax.text(3500, -880, "angin masuk dari depan/barat (pagar semi-transparan)", ha="center", fontsize=7, color="#2E86C1")
     ax.text(3500, 14450, "keluar ke halaman servis / roster pagar", ha="center", fontsize=7, color="#2E86C1")
     save(fig, "D-iklim.png")
 

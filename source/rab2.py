@@ -1,4 +1,4 @@
-"""RAB per desain (t60/t45/t36/t27) x spesifikasi (standar/ekonomis/hemat) — Jakarta Selatan, awal 2027.
+"""RAB per desain (t60/t45/t36/t27) x spesifikasi (standar/ekonomis/hemat) — Joglo, Kembangan, Jakarta Barat, awal 2027.
 Volume dihitung dari geometri desain (designs.py). Harga satuan all-in (material + upah).
 """
 import json, math, os
@@ -7,6 +7,19 @@ from designs import DESIGNS
 SLOPE = math.tan(math.radians(30))
 H_WALL = 3.5
 JASA, CADANGAN = 0.08, 0.10
+LOKASI = "Joglo, Kembangan, Jakarta Barat"
+# Harga satuan awal disusun untuk Jakarta Selatan; disesuaikan ke Jakarta Barat dengan Indeks Kemahalan Konstruksi BPS 2025
+IKK_JAKBAR, IKK_JAKSEL = 113.82, 112.28
+REG = IKK_JAKBAR / IKK_JAKSEL
+ACUAN = [
+    dict(k="Indeks Kemahalan Konstruksi (BPS 2025)", v="Jakarta Barat 113,82 · Jakarta Selatan 112,28 → harga satuan × 1,014"),
+    dict(k="Bata ringan (toko di Jakarta Barat)", v="± Rp 450 rb/m³"),
+    dict(k="Bata merah", v="± Rp 1.000/biji"),
+    dict(k="Pasir cor", v="± Rp 1,3 jt per colt"),
+    dict(k="Semen Gresik MU-301 40 kg (Mar 2026)", v="Rp 60.400/sak"),
+    dict(k="UMP DKI Jakarta 2026", v="Rp 5.729.876/bulan"),
+    dict(k="Kondisi tapak", v="Kaveling di belakang ruko, akses dari barat lewat gang → ada biaya langsir material"),
+]
 
 SPECS = {
     "standar": dict(label="Standar", desc="Granit 60×60, plafon gypsum, kusen aluminium & kayu engineered, taman lengkap"),
@@ -84,6 +97,7 @@ def rab(d, spec):
             ("Pagar seng proyek sisi jalan", 7, "m'", 350_000),
             (f"Air & listrik kerja ± {math.ceil(weeks / 4.3)} bulan", 1, "ls", round(3_000_000 * weeks / 20, -4)),
             ("Mobilisasi, angkut material gang & buang puing", 1, "ls", round(4_000_000 * (.6 + .4 * d["area"] / 60), -4)),
+            ("Langsir material dari jalan ke kaveling (truk tidak bisa masuk gang, ± 30–50 m)", round(L * .55 + floor_in * .45 + roof_area * .05, 1), "m³", 85_000),
         ]),
         ("B", "Pekerjaan tanah & pondasi", 2, [
             ("Galian tanah pondasi 60×80 cm", round(L * .48, 1), "m³", 125_000),
@@ -180,7 +194,7 @@ def rab(d, spec):
     sections, sub = [], 0
     for code, name, stg, items in S:
         f = fac.get(code, 1)
-        rows = [dict(u=ren.get(u, u), v=v, s=s, h=round(h * f, -3), t=round(v * round(h * f, -3))) for u, v, s, h in items]
+        rows = [dict(u=ren.get(u, u), v=v, s=s, h=round(h * f * REG, -3), t=round(v * round(h * f * REG, -3))) for u, v, s, h in items]
         tot = sum(r["t"] for r in rows); sub += tot
         sections.append(dict(code=code, name=name, stage=stg, items=rows, total=tot))
     base = [(1, "Persiapan lahan", 0, 1), (2, "Galian & pondasi", 1, 3), (3, "Struktur & dinding", 3, 8), (4, "Rangka atap & genteng", 8, 10),
@@ -194,7 +208,7 @@ def rab(d, spec):
         stages.append(dict(n=n, name=name, start=q2(a), end=q2(b) if n < 9 else weeks, fisik=fis, total=round(fis * (1 + JASA + CADANGAN)),
                            secs=[s["code"] for s in sections if s["stage"] == n]))
     jasa, cad = round(sub * JASA), round(sub * CADANGAN)
-    return dict(design=d["id"], spec=spec, title=f"{d['name']} · {SPECS[spec]['label']}", lokasi="Jakarta Selatan",
+    return dict(design=d["id"], spec=spec, title=f"{d['name']} · {SPECS[spec]['label']}", lokasi=LOKASI, acuan=ACUAN, ikk=round(REG, 4),
                 basis=f"Perkiraan harga awal 2027 (material + upah), spesifikasi {SPECS[spec]['label'].lower()}",
                 qty=dict(L=round(L, 1), wall_area=round(wall_area, 1), roof_area=round(roof_area, 1), floor_in=round(floor_in, 1), ceil_area=round(ceil, 1), win_area=round(win_area, 2)),
                 sections=sections, subtotal=sub, jasa=jasa, jasa_pct=JASA, cadangan=cad, cadangan_pct=CADANGAN, total=sub + jasa + cad,
