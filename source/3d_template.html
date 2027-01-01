@@ -49,7 +49,7 @@
 <canvas id="c"></canvas>
 <div class="top">
   <div class="card title"><b>Rumah Taman Dalam 7×14</b><span id="sub">Anda di: <span id="room">Jalan</span></span></div>
-  <div class="card mode"><button id="mOrbit">Maket</button><button id="mWalk" class="on">Jelajah</button><button id="bFs" aria-label="Layar penuh" title="Layar penuh">⛶</button></div>
+  <div class="card mode"><button id="mOrbit">Maket</button><button id="mWalk" class="on">Jelajah</button><button id="bFs" aria-label="Layar penuh" title="Layar penuh">⛶</button><button id="bClose" aria-label="Tutup" title="Tutup, kembali ke beranda">✕</button></div>
 </div>
 <div class="card mapc"><canvas id="map" width="220" height="440" aria-label="Peta mini"></canvas></div>
 <div class="card tools hide" id="otools">
@@ -821,6 +821,7 @@ function choose(m) { $('start').classList.add('hide'); setMode(m);
   toast(m === 'walk' ? (touchUI ? 'Joystick kiri-bawah untuk berjalan, geser layar untuk menoleh, ketuk tombol bawah untuk pindah ruang.' : 'W A S D / panah untuk berjalan, seret mouse untuk menoleh, Shift untuk berlari.')
     : 'Seret untuk memutar, cubit/scroll untuk zoom. Tombol “Atap” membuka isi rumah.'); }
 $('pOrbit').onclick = () => choose('orbit');
+if ($('bClose')) $('bClose').onclick = () => { location.href = 'index.html#ringkasan'; };
 $('pWalk').onclick = () => choose('walk');
 const fsEl = document.documentElement;
 const fsApi = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
@@ -832,11 +833,11 @@ async function toggleFs() {
   try { if (!fsApi) throw 0; await fsApi.call(fsEl); }
   catch (e) { setImm(true); toast('Layar penuh tidak diizinkan di sini, jadi menu disembunyikan. Ketuk “Tampilkan menu” untuk kembali.', 5000); }
 }
-$('bFs').onclick = toggleFs;
+if ($('bFs')) $('bFs').onclick = toggleFs;
 $('pFs').onclick = toggleFs;
 $('fsx').onclick = () => setImm(false);
-document.addEventListener('fullscreenchange', () => $('bFs').classList.toggle('on', !!fsOn()));
-document.addEventListener('webkitfullscreenchange', () => $('bFs').classList.toggle('on', !!fsOn()));
+document.addEventListener('fullscreenchange', () => $('bFs')?.classList.toggle('on', !!fsOn()));
+document.addEventListener('webkitfullscreenchange', () => $('bFs')?.classList.toggle('on', !!fsOn()));
 $('bSpin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
 controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
 controls.addEventListener('start', () => { if (controls.autoRotate) { controls.autoRotate = false; $('bSpin').classList.remove('on'); } });
@@ -922,7 +923,7 @@ function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clien
 addEventListener('resize', resize);
 document.getElementById('load').remove();
 setMode('orbit');
-if (EMBED) { document.querySelectorAll('#otools button').forEach(b => { if (b.textContent.includes('Beranda')) b.remove(); }); $('start').classList.add('hide'); toast('Pilih Maket atau Jelajah di kanan atas. Tombol ⛶ untuk layar penuh.', 5000); }
+if (EMBED) { $('bFs').remove(); $('bClose').remove(); document.querySelectorAll('#otools button').forEach(b => { if (b.textContent.includes('Beranda')) b.remove(); }); $('start').classList.add('hide'); toast('Pilih Maket atau Jelajah di kanan atas. Tombol ⛶ untuk layar penuh.', 5000); }
 window.__view = (k, roof, lab) => { setMode('orbit'); const [p, t] = views[k]; camera.position.set(...p); controls.target.set(...t); setRoof(roof); setLabels(lab); };
 window.__plan = (W, H) => {
   renderer.setAnimationLoop(null); roofG.visible = false; ceilG.visible = false; ringG.visible = false; labels.visible = false; neigh.visible = false;

@@ -29,17 +29,18 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(
 <body>
 
 <style>
-header.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-header.bar .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
+header.appbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+body{padding-top:61px}
+header.appbar .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
 .logo{font:800 18px/1 Archivo,sans-serif;white-space:nowrap}.logo span{color:var(--g)}
 nav.tabs{display:flex;gap:4px;margin-left:auto}
 nav.tabs a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;padding:10px 12px;border-radius:8px;white-space:nowrap}
 nav.tabs a.on{background:var(--ink);color:var(--bg)}
-@media(max-width:820px){nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+@media(max-width:820px){nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:1000}
  nav.tabs a{font-size:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center}
  body{padding-bottom:70px}}
 </style>
-<header class="bar"><div class="wrap">
+<header class="appbar"><div class="wrap">
   <div class="logo">Dream<span>House</span> · 7×14</div>
   <nav class="tabs" id="tabs">
     <a href="#ringkasan">Ringkasan</a><a href="#denah">Denah</a><a href="#3d">3D</a><a href="#rab">RAB</a><a href="#timelapse">Timelapse</a><a href="#unduh">Unduh</a>
@@ -130,15 +131,21 @@ section.page{display:none}section.page.on{display:block}
 
 <!-- ============ 3D ============ -->
 <style>
-.frame{position:relative;height:calc(100vh - 150px);min-height:480px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e9e4da}
+.frame{position:relative;height:calc(100dvh - 61px - 84px);min-height:420px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e9e4da}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-@media(max-width:820px){.frame{height:calc(100svh - 190px);border-radius:0;margin:0 -18px;border-left:0;border-right:0}}
-.fhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 12px}
-.fhead h2{margin:0}
+.frame .fsx{display:none;position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:5;min-height:44px;background:#171717;color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.frame:fullscreen,.frame.pseudo{border-radius:0;border:0;height:100%}
+.frame:fullscreen .fsx,.frame.pseudo .fsx{display:inline-flex;align-items:center}
+.frame.pseudo{position:fixed;inset:0;z-index:2000;height:100dvh;min-height:0}
+.fhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.fhead h2{margin:0;font-size:clamp(20px,3vw,28px)}
+.fbtn{display:flex;gap:8px}.fbtn button{min-height:42px}
+.fbtn .x{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:820px){.frame{height:calc(100dvh - 61px - 70px - 72px);border-radius:0;margin:0 -18px;border-left:0;border-right:0}}
 </style>
 <section class="page" id="p-3d"><div class="wrap">
-  <div class="fhead"><h2>3D interaktif</h2><div class="cta"><a class="o" href="3d.html" target="_blank" rel="noopener">Buka layar penuh ↗</a></div></div>
-  <div class="frame"><iframe data-src="3d.html" title="Model 3D interaktif" allow="fullscreen"></iframe></div>
+  <div class="fhead"><h2>3D interaktif</h2><div class="fbtn"><button data-fs>⛶ Layar penuh</button><button class="x" data-close>✕ Tutup</button></div></div>
+  <div class="frame"><iframe data-src="3d.html" title="Model 3D interaktif" allow="fullscreen"></iframe><button class="fsx" data-fsx>✕ Keluar layar penuh</button></div>
   <p class="cap">Pilih <b>Maket</b> untuk memutar model dari luar dan membuka atap, atau <b>Jelajah</b> untuk berjalan di dalam rumah (joystick / W A S D, geser untuk menoleh, tombol ruang untuk lompat ala tur 360°).</p>
 </div></section>
 
@@ -187,8 +194,8 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 
 <!-- ============ TIMELAPSE ============ -->
 <section class="page" id="p-timelapse"><div class="wrap">
-  <div class="fhead"><h2>Timelapse pembangunan</h2><div class="cta"><a class="o" href="timelapse.html" target="_blank" rel="noopener">Buka layar penuh ↗</a></div></div>
-  <div class="frame"><iframe data-src="timelapse.html" title="Timelapse pembangunan" allow="fullscreen"></iframe></div>
+  <div class="fhead"><h2>Timelapse pembangunan</h2><div class="fbtn"><button data-fs>⛶ Layar penuh</button><button class="x" data-close>✕ Tutup</button></div></div>
+  <div class="frame"><iframe data-src="timelapse.html" title="Timelapse pembangunan" allow="fullscreen"></iframe><button class="fsx" data-fsx>✕ Keluar layar penuh</button></div>
   <h3>Jadwal & biaya per tahap</h3>
   <div class="scroll"><table id="stg"><thead><tr><th>Tahap</th><th>Minggu</th><th>Pekerjaan RAB</th><th class="num">Biaya</th><th class="num">Kumulatif</th></tr></thead><tbody></tbody></table></div>
   <p class="cap" style="margin-bottom:40px">Biaya tahap sudah termasuk porsi manajemen proyek dan cadangan tak terduga. Durasi perkiraan untuk tim 4–6 tukang, bisa mundur saat musim hujan.</p>
@@ -223,15 +230,25 @@ const jt = v => 'Rp ' + (v / 1e6).toLocaleString('id-ID', { maximumFractionDigit
 
 // ---------- router ----------
 const pages = ['ringkasan', 'denah', '3d', 'rab', 'timelapse', 'unduh'];
+let lastTab = 'ringkasan';
+function exitFs() { if (document.fullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); document.querySelectorAll('.frame.pseudo').forEach(f => f.classList.remove('pseudo')); document.body.style.overflow = ''; }
 function route() {
   const h = location.hash.slice(1); const p = pages.includes(h) ? h : 'ringkasan';
+  if (p !== '3d' && p !== 'timelapse') lastTab = p;
+  exitFs();
   pages.forEach(x => $('p-' + x).classList.toggle('on', x === p));
+  document.querySelectorAll('iframe[data-src]').forEach(f => { if (!$('p-' + p).contains(f) && f.getAttribute('src')) f.removeAttribute('src'); });
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + p));
   const f = $('p-' + p).querySelector('iframe[data-src]'); if (f && !f.src) f.src = f.dataset.src;
   if (p === 'denah') requestAnimationFrame(fit);
   scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { location.hash = '#' + (lastTab === '3d' || lastTab === 'timelapse' ? 'ringkasan' : lastTab); });
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = async () => { const f = b.closest('.page').querySelector('.frame');
+  try { await (f.requestFullscreen || f.webkitRequestFullscreen).call(f); } catch (e) { f.classList.add('pseudo'); document.body.style.overflow = 'hidden'; } });
+document.querySelectorAll('[data-fsx]').forEach(b => b.onclick = exitFs);
+addEventListener('keydown', e => { if (e.key === 'Escape') exitFs(); });
 
 // ---------- denah viewer ----------
 const SRC = { 'A-01': { sketsa: 'img/A-01_Denah.png', warna: 'img/A-01_Denah_Berwarna.jpg' }, 'A-02': { sketsa: 'img/A-02_Tampak_Pagar.png' }, 'A-03': { sketsa: 'img/A-03_Potongan.png' } };

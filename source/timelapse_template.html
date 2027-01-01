@@ -35,7 +35,7 @@
 <body>
 <div id="load">Memuat timelapse…</div>
 <canvas id="c"></canvas>
-<div class="top"><div class="card"><b>Timelapse pembangunan</b><span><span id="week">Minggu 1</span> · biaya per tahap dari RAB Jakarta Selatan</span></div></div>
+<div class="top"><a class="card" id="back" href="index.html#ringkasan" style="text-decoration:none;color:#1d1d1b;font:600 13px Helvetica,Arial,sans-serif;display:flex;align-items:center;min-height:40px">✕ Tutup</a><div class="card"><b>Timelapse pembangunan</b><span><span id="week">Minggu 1</span> · biaya per tahap dari RAB Jakarta Selatan</span></div></div>
 <div class="card panel">
   <div class="stage"><div id="sname">Tahap 1</div><div id="scost">Rp 0</div><div id="sinfo"></div><div id="spct"></div></div>
   <div class="bar"><i id="sbar"></i></div>
@@ -804,7 +804,7 @@ function updateUI(t) {
     $('scost').textContent = fmt(s.total);
     $('spct').textContent = (s.total / TOTAL * 100).toFixed(1).replace('.', ',') + ' % dari total';
     [...$('chips').children].forEach((b, i) => b.classList.toggle('on', i === s.n - 1));
-    $('chips').children[s.n - 1].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    { const ch = $('chips'), el = ch.children[s.n - 1]; ch.scrollTo({ left: el.offsetLeft - ch.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }); }
   }
   $('sbar').style.width = (p * 100) + '%';
   const sp = spent(t); $('spent').textContent = fmt(sp); $('tbar').style.width = (sp / TOTAL * 100) + '%';
@@ -839,6 +839,7 @@ function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; rende
 let lw = 0, lh = 0;
 document.getElementById('load').remove();
 setT(0); syncPlay(); if (innerWidth < 600) document.body.classList.add('mini');
+try { if (window.self !== window.top) $('back').remove(); } catch (e) {}
 window.__t = v => { playing = false; setT(v); };
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
