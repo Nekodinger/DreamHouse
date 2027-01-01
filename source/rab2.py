@@ -50,7 +50,7 @@ def L_(w):
 
 
 def rab(d, spec):
-    st = d["site"]; BE = st["build_end"]
+    st = d["site"]; BE = st["build_end"]; LW, LD = st.get("lot", [7000, 14000])
     hw = [w for w in d["walls"] if w["kind"] in ("house", "party")]
     L = sum(L_(w) for w in hw)
     ops = [o for w in hw for o in w["openings"]]
@@ -62,7 +62,7 @@ def rab(d, spec):
         gable += 2 * .5 * span * rise
     wall_area = L * H_WALL - open_area + gable
     fence_mid = sum(L_(w) for w in d["walls"] if w["kind"] == "fence_mid")
-    roof_area = sum(6.7 * (r["y1"] - r["y0"]) / 1000 / math.cos(math.radians(30)) for r in st["gables"])
+    roof_area = sum((r["x1"] - r["x0"]) / 1000 * (r["y1"] - r["y0"]) / 1000 / math.cos(math.radians(30)) for r in st["gables"])
     flat = sum((f["x1"] - f["x0"]) * (f["y1"] - f["y0"]) / 1e6 for f in st["flats"])
     sky = sum((f["sky"][2] - f["sky"][0]) * (f["sky"][3] - f["sky"][1]) / 1e6 for f in st["flats"] if f.get("sky"))
     if spec == "hemat": sky = 0
@@ -84,6 +84,8 @@ def rab(d, spec):
     taman = next(r for r in d["rooms"] if r["id"] == "taman")["area"]
     tk = taman / 8.76
     servis = next(r for r in d["rooms"] if r["id"] == "servis")["area"]
+    halaman = next(r for r in d["rooms"] if r["id"] == "halaman")["area"]
+    carport = next((r["area"] for r in d["rooms"] if r["id"] == "carport"), 0)
     counter = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" not in (f.get("label") or ""))
     bar = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" in (f.get("label") or ""))
     n_main = max(4, round(L / 8)); n_prak = round(L / 3)
@@ -91,10 +93,10 @@ def rab(d, spec):
     nk = len(kms)
     S = [
         ("A", "Pekerjaan persiapan", 1, [
-            ("Pembersihan lahan & pengukuran/pematokan", 98, "m²", 25_000),
-            ("Bouwplank (papan patok)", round(2 * (7 + (BE - 2500) / 1000) + 4), "m'", 75_000),
+            ("Pembersihan lahan & pengukuran/pematokan", round(LW * LD / 1e6), "m²", 25_000),
+            ("Bouwplank (papan patok)", round(2 * (LW / 1000 + (BE - 2500) / 1000) + 4), "m'", 75_000),
             ("Gudang material & direksi keet sementara", 1, "ls", 3_000_000 if weeks > 14 else 2_000_000),
-            ("Pagar seng proyek sisi jalan", 7, "m'", 350_000),
+            ("Pagar seng proyek sisi gang", round(LW / 1000, 1), "m'", 350_000),
             (f"Air & listrik kerja ± {math.ceil(weeks / 4.3)} bulan", 1, "ls", round(3_000_000 * weeks / 20, -4)),
             ("Mobilisasi, angkut material gang & buang puing", 1, "ls", round(4_000_000 * (.6 + .4 * d["area"] / 60), -4)),
             ("Langsir material dari jalan ke kaveling (truk tidak bisa masuk gang, ± 30–50 m)", round(L * .55 + floor_in * .45 + roof_area * .05, 1), "m³", 85_000),
@@ -125,7 +127,7 @@ def rab(d, spec):
             ("Rangka atap baja ringan + reng", round(roof_area, 1), "m²", 175_000),
             ("Genteng metal pasir + nok", round(roof_area, 1), "m²", 135_000),
             ("Insulasi aluminium foil + glasswool", round(roof_area, 1), "m²", 80_000),
-            ("Lisplang GRC + finishing", round(13.4 * len(st["gables"]), 1), "m'", 120_000),
+            ("Lisplang GRC + finishing", round(sum(2 * (r["x1"] - r["x0"]) / 1000 for r in st["gables"]), 1), "m'", 120_000),
             ("Talang & pipa air hujan", 1, "ls", round(1_900_000 * len(st["gables"]), -4)),
         ] + ([("Skylight kaca tempered/laminated + rangka", round(sky, 1), "m²", 1_300_000)] if sky else [])),
         ("H", "Kusen, pintu & jendela", 5, [r for r in [
@@ -174,10 +176,11 @@ def rab(d, spec):
             ("Cat plafon", round(ceil, 1), "m²", 32_000),
         ]),
         ("L", "Pagar & halaman", 8, [
-            ("Pagar depan h 1,8 m (pondasi, pilar, kisi komposit, pintu geser)", 6.7, "m'", 2_400_000),
-        ] + ([] if spec == "hemat" else [("Pagar belakang bata plester h 2,2 m + roster", 6.7, "m'", 1_400_000)]) + [
-            ("Paving halaman depan" + (" & rabat halaman belakang" if st["rear"]["kind"] == "servis" else ""), round(9 + (servis if st["rear"]["kind"] == "servis" else 0), 1), "m²", 200_000),
-        ] + ([("Urugan, rumput & jalur setapak lahan tumbuh", round(servis, 1), "m²", 55_000)] if st["rear"]["kind"] != "servis" else [])),
+            ("Pagar depan h 1,8 m (pondasi, pilar, kisi komposit, pintu geser)", round((LW - 300) / 1000, 1), "m'", 2_400_000),
+        ] + ([] if spec == "hemat" else [("Pagar belakang bata plester h 2,2 m + roster", round((LW - 300) / 1000, 1), "m'", 1_400_000)]) + [
+            ("Paving halaman depan" + (" & rabat halaman belakang" if st["rear"]["kind"] == "servis" else ""), round(halaman + (servis if st["rear"]["kind"] == "servis" else 0), 1), "m²", 200_000),
+        ] + ([("Urugan, rumput & jalur setapak lahan tumbuh", round(servis, 1), "m²", 55_000)] if st["rear"]["kind"] != "servis" else [])
+          + ([("Carport: rabat beton bertulang t = 10 cm + nat", round(carport, 1), "m²", 260_000)] if carport else [])),
         ("M", "Taman dalam", 8, [
             ("Tanah taman, rumput, pohon & tanaman", 1, "ls", round(4_800_000 * tk, -4)),
             ("Kolam kecil + pompa sirkulasi", 1, "ls", round(3_800_000 * (.7 + .3 * tk), -4)),
@@ -189,30 +192,80 @@ def rab(d, spec):
         ] + ([("Meja bar / makan", round(bar, 1), "m'", 2_000_000)] if bar else []) + [
             ("Pembersihan akhir & serah terima", 1, "ls", round(1_800_000 * (.6 + .4 * d["area"] / 60), -4)),
         ]),
+        ("O", "Perabot & furnitur", 10, furniture_items(d, spec)),
     ]
     fac, ren = FAC[spec], RENAME.get(spec, {})
     sections, sub = [], 0
     for code, name, stg, items in S:
-        f = fac.get(code, 1)
+        f = 1 if code == "O" else fac.get(code, 1)
         rows = [dict(u=ren.get(u, u), v=v, s=s, h=round(h * f * REG, -3), t=round(v * round(h * f * REG, -3))) for u, v, s, h in items]
         tot = sum(r["t"] for r in rows); sub += tot
         sections.append(dict(code=code, name=name, stage=stg, items=rows, total=tot))
     base = [(1, "Persiapan lahan", 0, 1), (2, "Galian & pondasi", 1, 3), (3, "Struktur & dinding", 3, 8), (4, "Rangka atap & genteng", 8, 10),
             (5, "Kusen, pintu & jendela", 10, 12), (6, "Plafon & lantai", 12, 15), (7, "Instalasi & pengecatan", 15, 17),
-            (8, "Pagar, halaman & taman", 17, 19), (9, "Dapur & serah terima", 19, 20)]
+            (8, "Pagar, halaman & taman", 17, 19), (9, "Dapur & serah terima", 19, 20), (10, "Perabot & pindahan", 20, 21)]
     k = weeks / 20
     q2 = lambda v: round(v * k * 2) / 2
     stages = []
     for n, name, a, b in base:
         fis = sum(s["total"] for s in sections if s["stage"] == n)
-        stages.append(dict(n=n, name=name, start=q2(a), end=q2(b) if n < 9 else weeks, fisik=fis, total=round(fis * (1 + JASA + CADANGAN)),
-                           secs=[s["code"] for s in sections if s["stage"] == n]))
-    jasa, cad = round(sub * JASA), round(sub * CADANGAN)
+        mark = CADANGAN if n == 10 else JASA + CADANGAN          # perabot dibeli sendiri: tanpa jasa kontraktor
+        stages.append(dict(n=n, name=name, start=q2(a) if n < 10 else weeks, end=q2(b) if n < 9 else (weeks if n == 9 else weeks + 1),
+                           fisik=fis, total=round(fis * (1 + mark)), furn=n == 10, secs=[s["code"] for s in sections if s["stage"] == n]))
+    furn = sum(s["total"] for s in sections if s["code"] == "O")
+    jasa, cad = round((sub - furn) * JASA), round(sub * CADANGAN)
     return dict(design=d["id"], spec=spec, title=f"{d['name']} · {SPECS[spec]['label']}", lokasi=LOKASI, acuan=ACUAN, ikk=round(REG, 4),
                 basis=f"Perkiraan harga awal 2027 (material + upah), spesifikasi {SPECS[spec]['label'].lower()}",
                 qty=dict(L=round(L, 1), wall_area=round(wall_area, 1), roof_area=round(roof_area, 1), floor_in=round(floor_in, 1), ceil_area=round(ceil, 1), win_area=round(win_area, 2)),
-                sections=sections, subtotal=sub, jasa=jasa, jasa_pct=JASA, cadangan=cad, cadangan_pct=CADANGAN, total=sub + jasa + cad,
-                luas_tertutup=d["area"], luas_teras=7.0, stages=stages, minggu=weeks)
+                sections=sections, subtotal=sub, jasa=jasa, jasa_pct=JASA, cadangan=cad, cadangan_pct=CADANGAN, total=sub + jasa + cad, furnitur=furn,
+                luas_tertutup=d["area"], luas_teras=round(next(r["area"] for r in d["rooms"] if r["id"] == "teras"), 1), stages=stages, minggu=weeks + 1)
+
+
+# harga perabot (Rp, perkiraan pasar Jabodetabek 2026/27): standar / ekonomis / hemat
+PF = {
+    "sofa3": ("Sofa 3 dudukan", (6_500_000, 3_500_000, 2_000_000)), "sofa2": ("Sofa 2 dudukan", (4_500_000, 2_500_000, 1_500_000)),
+    "coffee": ("Meja tamu / meja kopi", (1_500_000, 800_000, 400_000)), "dining": ("Meja makan", (3_500_000, 2_000_000, 1_000_000)),
+    "stool": ("Kursi makan / bar", (750_000, 400_000, 200_000)), "bed16": ("Ranjang 160×200 + kasur", (7_500_000, 4_500_000, 2_800_000)),
+    "bed10": ("Ranjang 100×200 + kasur", (4_500_000, 2_800_000, 1_800_000)), "wardrobe": ("Lemari pakaian (per m lebar)", (4_500_000, 2_500_000, 1_500_000)),
+    "night": ("Nakas", (1_200_000, 600_000, 300_000)), "desk": ("Meja belajar + kursi", (2_000_000, 1_200_000, 600_000)),
+    "cabinet": ("Rak / bufet (per m)", (2_500_000, 1_400_000, 800_000)), "fridge": ("Kulkas 2 pintu", (6_500_000, 4_200_000, 2_800_000)),
+    "washer": ("Mesin cuci", (4_500_000, 3_000_000, 2_200_000)), "tv": ("TV LED 43\"", (5_000_000, 3_500_000, 2_500_000)),
+    "rug": ("Karpet", (1_200_000, 600_000, 300_000)), "curtain": ("Gorden + rel (per jendela)", (900_000, 500_000, 300_000)),
+    "pot": ("Tanaman pot + pot keramik", (600_000, 400_000, 200_000)), "lamp": ("Lampu gantung/hias ruang utama", (1_500_000, 800_000, 350_000)),
+}
+
+
+def furniture_items(d, spec):
+    i = ["standar", "ekonomis", "hemat"].index(spec)
+    cnt = {}
+    def add(k, q=1, label=None):
+        key = (k, label); cnt[key] = cnt.get(key, 0) + q
+    for f in d["furn"]:
+        k, L = f["k"], (f.get("label") or "")
+        if k == "sofa": add("sofa3" if max(f["w"], f["d"]) >= 1600 else "sofa2")
+        elif k == "table": add("dining" if f["h"] >= 700 else "coffee")
+        elif k == "stool": add("stool")
+        elif k == "bed": add("bed16" if min(f["w"], f["d"]) >= 1500 else "bed10")
+        elif k == "wardrobe": add("wardrobe", round(max(f["w"], f["d"]) / 1000, 1))
+        elif k == "nightstand": add("night")
+        elif k == "desk": add("desk")
+        elif k == "cabinet":
+            add("cabinet", round(max(f["w"], f["d"]) / 1000, 1), L)
+            if "TV" in L: add("tv")
+        elif k == "fridge": add("fridge")
+        elif k == "washer": add("washer")
+    add("rug", len(d["site"].get("rugs", [])))
+    add("pot", len(d["site"].get("pots", [])))
+    add("curtain", sum(1 for w in d["walls"] if w["kind"] == "house" for o in w["openings"] if o["type"] == "window" and o.get("sill", 900) <= 1100))
+    add("lamp", 2 if d["area"] > 40 else 1)
+    rows = []
+    for (k, label), q in cnt.items():
+        if not q: continue
+        name, prices = PF[k]
+        if label and k == "cabinet": name = f"{label[0].upper() + label[1:]} (per m)"
+        unit = "m" if k in ("wardrobe", "cabinet") else "unit"
+        rows.append((name, q, unit, prices[i]))
+    return rows
 
 
 def TM_len(st):
@@ -241,7 +294,8 @@ if __name__ == "__main__":
         for sp in SPECS:
             r = rab(d, sp)
             json.dump(r, open(f"{out}/rab_{d['id']}_{sp}.json", "w"), ensure_ascii=False)
-            tots[sp] = dict(total=r["total"], minggu=r["minggu"], stages=[[s["n"], s["name"], s["total"]] for s in r["stages"]])
+            tots[sp] = dict(total=r["total"], bangun=r["subtotal"] - r["furnitur"], furn=r["furnitur"], minggu=r["minggu"],
+                            stages=[[s["n"], s["name"], s["fisik"], 1 if s["furn"] else 0] for s in r["stages"]])
         summary.append(dict(id=d["id"], name=d["name"], area=d["area"], kt=d["kt"], desc=d["desc"], rab=tots,
                             rooms=[dict(name=r["name"], area=r["area"], zone=r["zone"], akses=r["akses"]) for r in d["rooms"]]))
         print(d["id"], {sp: round(v["total"] / 1e6, 1) for sp, v in tots.items()}, "minggu", tots["standar"]["minggu"])

@@ -12,17 +12,19 @@ ACC = {"publik": "publik", "semi": "tamu & keluarga", "privat": "privat", "servi
 
 
 def use(d):
-    G.walls, G.rooms, G.furn, G.garden = d["walls"], d["rooms"], d["furn"], d["garden"]
+    G.walls, G.rooms, G.furn, G.garden, G.site = d["walls"], d["rooms"], d["furn"], d["garden"], d["site"]
     G._house = G.wall_polys(("house", "party"))
     G._fence = G.wall_polys(("fence_side", "fence_front", "fence_rear", "fence_mid"))
 
 
 def A01(d):
-    use(d); st = d["site"]; th = 190
+    use(d); st = d["site"]; th = 190; LW, LD = st["lot"]
     doc = new_doc(170); msp = doc.modelspace()
-    FX, FY, FW, FH = -3300, -6800, 22275, 31500
+    RX = LW + 2600
+    FX, FY = -3300, -4300
+    FW, FH = RX + 9800 - FX, LD + 9200 - FY
     rect(msp, FX, FY, FW, FH, "A-TTLB"); rect(msp, FX + 750, FY + 750, FW - 1500, FH - 1500, "A-TTLB", lineweight=70)
-    msp.add_lwpolyline([(0, 0), (7000, 0), (7000, 14000), (0, 14000)], close=True, dxfattribs={"layer": "A-GRID", "color": 1})
+    msp.add_lwpolyline([(0, 0), (LW, 0), (LW, LD), (0, LD)], close=True, dxfattribs={"layer": "A-GRID", "color": 1})
     for r in G.rooms:
         if r["zone"] == "luar":
             hatch_geom(msp, r["clear"], "A-HATCH", pattern="AR-SAND", scale=5, true_color=(200, 200, 200))
@@ -35,17 +37,19 @@ def A01(d):
     for w in G.walls:
         draw_openings(msp, w)
     draw_furn(msp); draw_garden(msp)
-    msp.add_line((150, 1500), (6850, 1500), dxfattribs={"layer": "A-WALL", "lineweight": 35})
-    msp.add_line((150, 1200), (6850, 1200), dxfattribs={"layer": "A-HIDDEN"})
-    text(msp, "garis tritisan atap", 5300, 1080, 75, layer="A-FURN")
+    msp.add_line((150, 1500), (st.get("teras", [150, LW - 150])[1], 1500), dxfattribs={"layer": "A-WALL", "lineweight": 35})
+    msp.add_line((150, 1200), (LW - 150, 1200), dxfattribs={"layer": "A-HIDDEN"})
+    text(msp, "garis tritisan atap", 4000, 1080, 75, layer="A-FURN")
     # label ruang di titik kosong terbesar
     for r in G.rooms:
         if r["id"] in st.get("lab", {}):
             x, y = st["lab"][r["id"]]
         elif r["id"] == "halaman":
-            x, y = 5300, 1050
+            x, y = (r["poly"].bounds[0] + r["poly"].bounds[2]) / 2 + 700, 1000
         elif r["id"] == "teras":
-            x, y = 3500, 2000
+            x, y = (r["poly"].bounds[0] + r["poly"].bounds[2]) / 2, 2000
+        elif r["id"] == "carport":
+            x, y = (r["poly"].bounds[0] + r["poly"].bounds[2]) / 2, 5200
         elif r["id"] == "servis":
             x, y = 3500, (r["poly"].bounds[1] + r["poly"].bounds[3]) / 2 + 800
         else:
@@ -66,21 +70,21 @@ def A01(d):
         text(msp, f"{r['area']:.2f} m²".replace(".", ","), x, y - sz * 1.35, th * 0.6)
         text(msp, lvs.replace(".", ","), x, y - sz * 2.35, th * 0.52, color=1)
     gx, gy = st["grid_x"], st["grid_y"]
-    chain(msp, [(v, 0) for v in gx], (0, -900), 0); dim(msp, (0, 0), (7000, 0), (0, -1500), 0)
-    chain(msp, [(0, v) for v in gy], (-900, 0), 90); dim(msp, (0, 0), (0, 14000), (-1600, 0), 90)
-    for x in (2500,):
+    chain(msp, [(v, 0) for v in gx], (0, -900), 0); dim(msp, (0, 0), (LW, 0), (0, -1500), 0)
+    chain(msp, [(0, v) for v in gy], (-900, 0), 90); dim(msp, (0, 0), (0, LD), (-1600, 0), 90)
+    gate = [o for w in d["walls"] for o in w["openings"] if o["type"] == "gate"][0]
+    for x in ((gate["s"] + gate["e"]) / 2,):
         msp.add_lwpolyline([(x, -350), (x, 1300)], dxfattribs={"layer": "A-ANNO", "color": 1})
         hh = msp.add_hatch(color=1, dxfattribs={"layer": "A-ANNO"}); hh.paths.add_polyline_path([(x - 90, 1150), (x + 90, 1150), (x, 1380)], is_closed=True)
-    text(msp, "masuk", 2500, -420, 100, layer="A-ANNO", color=1, align=TA.TOP_CENTER)
-    text(msp, "JALAN / GANG AKSES — SISI DEPAN MENGHADAP BARAT", 3500, -2300, 170, bold=True)
-    text(msp, "PAGAR DEPAN h 1,80 m  –  pintu geser 2,70 m", 3500, -2650, 110)
-    text(msp, "PAGAR BELAKANG h 2,20 m", 3500, 15220, 110)
-    RX = 9400
-    text(msp, "DENAH LANTAI", -1700, 21900, 600, bold=True, align=TA.MIDDLE_LEFT)
-    text(msp, f"{d['name']} — lahan 7 × 14 m, satu lantai, skala 1:75 (A3)", -1700, 21150, 200, align=TA.MIDDLE_LEFT)
-    text(msp, d["desc"][:90], -1700, 20750, 150, align=TA.MIDDLE_LEFT)
-    north_arrow(msp, 6600, 18500, 550)
-    ty = 23200; cols = [RX, RX + 3900, RX + 5300, RX + 6500, RX + 8400]
+    text(msp, "masuk (pintu pagar geser)", (gate["s"] + gate["e"]) / 2, -420, 100, layer="A-ANNO", color=1, align=TA.TOP_CENTER)
+    text(msp, "GANG AKSES — SISI DEPAN 10 m MENGHADAP BARAT", LW / 2, -2300, 170, bold=True)
+    text(msp, f"PAGAR DEPAN h 1,80 m  –  pintu geser {(gate['e'] - gate['s']) / 1000:.2f} m".replace(".", ","), LW / 2, -2650, 110)
+    text(msp, "PAGAR BELAKANG h 2,20 m", LW / 2, LD + 350, 110)
+    text(msp, "DENAH LANTAI", RX, LD + 7900, 600, bold=True, align=TA.MIDDLE_LEFT)
+    text(msp, f"{d['name']} · lahan 11 × 10 m · skala 1:100", RX, LD + 7150, 200, align=TA.MIDDLE_LEFT)
+    text(msp, d["desc"][:95], RX, LD + 6750, 150, align=TA.MIDDLE_LEFT)
+    north_arrow(msp, 1200, LD + 2600, 550)
+    ty = LD + 6000; cols = [RX, RX + 3900, RX + 5300, RX + 6500, RX + 9300]
     text(msp, "TABEL RUANG (luas bersih, di dalam dinding)", RX, ty, 200, bold=True, align=TA.MIDDLE_LEFT); ty -= 450
     rh = 360; n = len(G.rooms)
     rect(msp, RX, ty - rh * (n + 2), cols[-1] - RX, rh * (n + 2), "A-TTLB")
@@ -93,7 +97,7 @@ def A01(d):
         for i, v in enumerate(vals):
             text(msp, v, cols[i] + 80, yy - rh / 2, 120, align=TA.MIDDLE_LEFT)
     yy = ty - rh * (n + 1); msp.add_line((RX, yy), (cols[-1], yy), dxfattribs={"layer": "A-TTLB"})
-    text(msp, f"Lahan 98,00 · bangunan ± {d['area']:.0f} m² + teras 7", RX + 80, yy - rh / 2, 120, bold=True, align=TA.MIDDLE_LEFT)
+    text(msp, f"Lahan 110,00 · bangunan ± {d['area']:.0f} m² · bersih {d['area_net']:.1f} m²".replace(".", ",", 1), RX + 80, yy - rh / 2, 120, bold=True, align=TA.MIDDLE_LEFT)
     for c in cols[1:-1]:
         msp.add_line((c, ty), (c, ty - rh * (n + 1)), dxfattribs={"layer": "A-TTLB"})
     ly = yy - rh - 700
@@ -112,7 +116,7 @@ def A01(d):
                            "3. Dinding bata ringan 10 cm + plester/aci = 15 cm.", "4. Rumah tumbuh: sisa lahan belakang untuk perluasan." if st["rear"]["kind"] == "tumbuh" else "4. Dinding batas kaveling dicek di lapangan.",
                            "5. Gambar pra-rancangan; cek struktur oleh tenaga ahli."]):
         text(msp, s, RX, yy2 - i * 280, 115, bold=(i == 0), align=TA.MIDDLE_LEFT)
-    title_block(msp, RX - 200, FY + 1000, FW - (RX - 200 - FX) - 1000, 3100, "A-01 / 01", "DENAH " + d["name"].split(" ·")[0].upper(), "1 : 75 (A3)", 230)
+    title_block(msp, RX - 200, FY + 1000, FW - (RX - 200 - FX) - 1000, 3100, "A-01 / 01", "DENAH " + d["name"].split(" ·")[0].upper(), "1 : 100 (A3)", 230)
     doc.saveas(f"{OUT}/A-01_Denah_{d['id']}.dxf")
     render_png(doc, f"{OUT}/A-01_Denah_{d['id']}.png", dpi=300, bbox=(FX, FY, FX + FW, FY + FH))
 

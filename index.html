@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DreamHouse — Rumah Taman Dalam 7×14</title>
-<meta name="description" content="Masukkan budget, pilih desain Rumah Taman Dalam 7 × 14 m (Tipe 27–60), lalu lihat denah, model 3D, RAB Jakarta Barat, timelapse pembangunan dan kontak untuk konfirmasi harga.">
-<meta property="og:title" content="DreamHouse — Rumah Taman Dalam 7×14">
+<title>DreamHouse — Rumah Taman Dalam 10×11</title>
+<meta name="description" content="Masukkan budget, pilih desain Rumah Taman Dalam 10 × 11 m (Tipe 28–54), lalu lihat denah, model 3D, RAB Jakarta Barat, timelapse pembangunan dan kontak untuk konfirmasi harga.">
+<meta property="og:title" content="DreamHouse — Rumah Taman Dalam 10×11">
 <meta property="og:image" content="img/R-front.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -157,7 +157,7 @@ input[type=range]{width:100%;accent-color:var(--g);height:34px}
 .dl a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;background:var(--card);border-radius:10px;text-decoration:none;color:var(--ink);min-height:56px}
 .dl a span{font-size:13px;color:var(--mut)}</style>
 <header class="appbar"><div class="wrap">
-  <div class="logo">Dream<span>House</span><i class="lx"> · 7×14</i></div>
+  <div class="logo">Dream<span>House</span><i class="lx"> · 10×11</i></div>
   <button class="chip" id="chip" aria-label="Ubah budget atau desain"></button>
   <nav class="tabs" id="tabs">
     <a href="#ringkasan">Ringkasan</a><a href="#denah">Denah</a><a href="#3d">3D</a><a href="#rab">RAB</a><a href="#budget">Budget</a><a href="#timelapse">Timelapse</a><a href="#unduh">Unduh</a>
@@ -247,7 +247,7 @@ body.ready.gate #gate{display:block}
       <a href="#denah"><img id="c-plan" src="" alt="" loading="lazy" style="object-position:center 60%"><div><b>Denah</b><span>Sketsa arsitektur HD atau versi berwarna full furnished</span></div></a>
       <a href="#3d"><img id="c-air" src="" alt="" loading="lazy"><div><b>3D interaktif</b><span>Maket putar, atau jalan-jalan ke dalam rumah seperti game</span></div></a>
       <a href="#rab"><img id="c-top" src="" alt="" loading="lazy"><div><b>RAB Jakarta Barat</b><span>Dari persiapan & pondasi sampai taman, per item pekerjaan</span></div></a>
-      <a href="#timelapse"><img id="c-tl" src="" alt="" loading="lazy"><div><b>Timelapse</b><span>9 tahap pembangunan dengan biaya tiap tahap</span></div></a>
+      <a href="#timelapse"><img id="c-tl" src="" alt="" loading="lazy"><div><b>Timelapse</b><span>10 tahap: pembangunan sampai perabot, dengan biaya tiap tahap</span></div></a>
     </div>
     <h3>Tabel ruang & akses</h3>
     <div class="scroll"><table class="rtab"><thead><tr><th>Ruang</th><th class="num">Luas m²</th><th>Akses</th></tr></thead><tbody id="rooms"></tbody></table></div>
@@ -259,7 +259,7 @@ body.ready.gate #gate{display:block}
 <section class="page" id="p-denah"><div class="wrap">
   <h2 style="margin-top:28px">Denah & gambar · <span id="dn-name"></span></h2>
   <div class="toolbar">
-    <div class="seg" id="mode"><button data-m="sketsa" class="on">Sketsa arsitektur</button><button data-m="warna">Berwarna · full furnished</button></div>
+    <div class="seg" id="mode"><button data-m="warna" class="on">Berwarna · full furnished</button><button data-m="sketsa">Sketsa arsitektur</button></div>
     <select id="sheet" aria-label="Lembar gambar"></select>
     <a id="hd" href="#" target="_blank" rel="noopener" style="font-weight:600">Buka HD ↗</a>
   </div>
@@ -294,7 +294,7 @@ body.ready.gate #gate{display:block}
   </div>
   <div class="totals" id="totals"></div>
   <h3>Catatan</h3>
-  <p>Harga satuan adalah perkiraan borongan (material + upah) untuk Joglo, Kembangan, Jakarta Barat awal 2027: disusun dari acuan harga borongan 2026 Jabodetabek, lalu disesuaikan dengan Indeks Kemahalan Konstruksi BPS Jakarta Barat, ditambah biaya langsir material karena kaveling berada di belakang ruko. Volume dihitung otomatis dari gambar desain yang dipilih. Belum termasuk: harga tanah, PBG dan retribusi, pasang air PAM, perabot lepas, AC, dan biaya arsitek/struktur. Minta penawaran minimal dari 3 kontraktor atau toko (lihat tab Budget & kontak) sebelum memutuskan.</p>
+  <p>Harga satuan adalah perkiraan borongan (material + upah) untuk Joglo, Kembangan, Jakarta Barat awal 2027: disusun dari acuan harga borongan 2026 Jabodetabek, lalu disesuaikan dengan Indeks Kemahalan Konstruksi BPS Jakarta Barat, ditambah biaya langsir material karena kaveling berada di belakang ruko. Volume dihitung otomatis dari gambar desain yang dipilih. Bagian <b>O. Perabot & furnitur</b> merinci harga tiap perabot yang ada di denah (dibeli sendiri, jadi tanpa jasa kontraktor; cadangan tetap dihitung) dan muncul sebagai tahap 10 di timelapse. Belum termasuk: harga tanah, PBG dan retribusi, pasang air PAM, perabot lepas, AC, dan biaya arsitek/struktur. Minta penawaran minimal dari 3 kontraktor atau toko (lihat tab Budget & kontak) sebelum memutuskan.</p>
   <h3>Acuan harga daerah (Jakarta Barat)</h3><div class="scroll"><table id="acuan"></table></div>
   <p class="cap">Sumber: BPS, Indeks Kemahalan Konstruksi 2025 (via Databoks); Medcom, pantauan toko bangunan Jakarta Barat; Medcom, harga semen Maret 2026; Pergub/UMP DKI 2026; Brighton.co.id, harga borongan 2026. Cek ulang harga material di toko terdekat sebelum belanja.</p>
   <div class="cta" style="margin:10px 0 40px"><a class="o" href="#" id="csv">Unduh RAB (.csv)</a></div>
@@ -355,13 +355,14 @@ let DS = null, SEL = null, RAB = null;
 const parse = v => Math.max(0, parseFloat(String(v).replace(/[^\d,.]/g, '').replace(',', '.')) || 0);
 // faktor biaya: subtotal fisik × (1 + jasa + cadangan)
 const fac = s => 1 + (s.swa ? 0 : .08) + (s.cad ? .10 : 0);
-const costOf = (d, sp, s) => d.rab[sp].total / 1.18 * fac(s);
-function reach(stages, bud) {   // stages: [[n,name,total@1.18]], bud dlm rupiah
+const facF = s => 1 + (s.cad ? .10 : 0);   // perabot dibeli sendiri: tanpa jasa kontraktor
+const costOf = (d, sp, s) => d.rab[sp].bangun * fac(s) + d.rab[sp].furn * facF(s);
+function reach(stages, bud) {   // stages: [[n,name,biaya]], bud dlm rupiah
   let left = bud, done = 0, part = null;
   const rows = stages.map(([n, name, c]) => { const p = Math.max(0, Math.min(1, left / c)); left -= c; if (p >= 1) done = n; else if (p > 0 && !part) part = { n, p }; return { n, name, c, p }; });
   return { rows, done, part };
 }
-const scaled = (d, sp, s) => d.rab[sp].stages.map(([n, name, c]) => [n, name, c / 1.18 * fac(s)]);
+const scaled = (d, sp, s) => d.rab[sp].stages.map(([n, name, c, fu]) => [n, name, c * (fu ? facF(s) : fac(s))]);
 function recommend(s) {
   const bud = s.b * 1e6; let best = null;
   for (const d of DS.designs) for (const sp of ['standar', 'ekonomis', 'hemat']) {
@@ -385,15 +386,15 @@ function gcalc() {
     $('gvs').innerHTML = `Perkiraan ${jt(r.c)} dari budget ${jt(s.b * 1e6)} · sisa ${jt(s.b * 1e6 - r.c)}. ${esc(d.kt)}. ${esc(d.desc)}`; }
   else { const R = reach(scaled(d, 'hemat', s), s.b * 1e6); $('gv').className = 'verdict no';
     $('gv').textContent = `Budget belum cukup untuk rumah selesai`;
-    $('gvs').innerHTML = `Desain termurah (Tipe 27 · Hemat) butuh ± ${jt(r.c)}. Dengan ${jt(s.b * 1e6)} pembangunan sampai <b>tahap ${R.done}${R.part ? ' + ' + Math.round(R.part.p * 100) + ' % tahap ' + R.part.n : ''}</b>. ` +
+    $('gvs').innerHTML = `Desain termurah (${esc(d.name.split(' ·')[0])} · Hemat) butuh ± ${jt(r.c)}. Dengan ${jt(s.b * 1e6)} pembangunan sampai <b>tahap ${R.done}${R.part ? ' + ' + Math.round(R.part.p * 100) + ' % tahap ' + R.part.n : ''}</b>. ` +
       (s.swa ? 'Tambah budget atau bangun bertahap.' : 'Coba centang <b>swakelola</b> (tanpa jasa kontraktor), atau bangun bertahap: selesaikan struktur, atap dan satu kamar dulu.'); }
-  $('goRec').textContent = r.fit ? 'Lanjut dengan rekomendasi →' : 'Lanjut dengan Tipe 27 · Hemat (bertahap) →';
+  $('goRec').textContent = r.fit ? 'Lanjut dengan rekomendasi →' : `Lanjut dengan ${d.name.split(' ·')[0]} · Hemat (bertahap) →`;
   $('gopt').innerHTML = DS.designs.map(d => {
     const rows = ['standar', 'ekonomis', 'hemat'].map(sp => { const c = costOf(d, sp, s), fit = c <= s.b * 1e6;
       const R = fit ? null : reach(scaled(d, sp, s), s.b * 1e6);
       const on = gsel ? gsel.d === d.id && gsel.sp === sp : r.d === d.id && r.sp === sp;
       return `<button class="sp${fit ? ' fit' : ''}${on ? ' on' : ''}" data-d="${d.id}" data-sp="${sp}"><b>${SPN[sp]}</b><span class="num">${jt(c)}</span>
-        <small>${fit ? '✓ selesai · ' + d.rab[sp].minggu + ' minggu' : 'sampai tahap ' + R.done + ' dari 9'}</small></button>`; }).join('');
+        <small>${fit ? '✓ selesai · ' + d.rab[sp].minggu + ' minggu' : 'sampai tahap ' + R.done + ' dari 10'}</small></button>`; }).join('');
     return `<div class="dcard${r.d === d.id ? ' best' : ''}"><div class="im"><img src="img/R-front_${d.id}.jpg" alt="Perspektif ${esc(d.name)}" loading="lazy"><img class="pl" src="img/A-01_Denah_Berwarna_${d.id}.jpg" alt="" loading="lazy"></div>
       <div class="bd">${r.d === d.id ? `<span class="tag">${r.fit ? 'Rekomendasi' : 'Paling terjangkau'}</span>` : ''}<h4>${esc(d.name)}</h4><div class="note">± ${d.area} m² · ${esc(d.kt)}</div>${rows}</div></div>`; }).join('');
 }
@@ -428,14 +429,14 @@ async function applySel() {
   $('h-title').textContent = `Rumah Taman Dalam · ${nm}`;
   $('h-desc').textContent = d.desc + ' Tamu cukup sampai ruang depan; taman dalam menjadi penyekat cahaya, udara dan bunyi.';
   $('h-img').src = `img/R-front_${d.id}.jpg`;
-  $('facts').innerHTML = [[`98 m²`, 'luas lahan'], [`± ${d.area} m²`, 'bangunan + teras 7 m²'], [`${tam.area.toLocaleString('id-ID')} m²`, 'taman dalam'],
+  $('facts').innerHTML = [[`110 m²`, 'lahan 11 × 10 m'], [`± ${d.area} m²`, 'bangunan + carport'], [`${tam.area.toLocaleString('id-ID')} m²`, 'taman dalam'],
     [jt(total), `RAB ${SPN[sp].toLowerCase()} (Jakbar)`], [`${RAB.minggu} minggu`, 'perkiraan pembangunan'], [d.kt.split(',')[0], d.kt.split(',').slice(1).join(',') || 'dapur, KM']]
     .map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('h-bud').innerHTML = ok ? `<b style="color:var(--g)">✓ Budget ${jt(SEL.b * 1e6)} cukup sampai rumah selesai</b> · perkiraan ${jt(total)}, sisa ${jt(SEL.b * 1e6 - total)}${SEL.swa ? ' (swakelola)' : ''}.`
-    : `<b style="color:var(--r)">Budget ${jt(SEL.b * 1e6)} sampai tahap ${R.done}${R.part ? ' + ' + Math.round(R.part.p * 100) + ' % tahap ' + R.part.n : ''}</b> dari 9 · perlu ${jt(total)} untuk selesai (kurang ${jt(total - SEL.b * 1e6)}). <a href="#budget">Lihat rincian & kontak →</a>`;
+    : `<b style="color:var(--r)">Budget ${jt(SEL.b * 1e6)} sampai tahap ${R.done}${R.part ? ' + ' + Math.round(R.part.p * 100) + ' % tahap ' + R.part.n : ''}</b> dari 10 · perlu ${jt(total)} untuk selesai (kurang ${jt(total - SEL.b * 1e6)}). <a href="#budget">Lihat rincian & kontak →</a>`;
   $('c-plan').src = `img/A-01_Denah_Berwarna_${d.id}.jpg`; $('c-air').src = `img/R-air_${d.id}.jpg`; $('c-top').src = `img/R-top_${d.id}.jpg`; $('c-tl').src = `img/R-air_${d.id}.jpg`;
   $('rooms').innerHTML = d.rooms.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${r.area.toFixed(2).replace('.', ',')}</td><td>${esc(r.akses)}</td></tr>`).join('');
-  $('warn').innerHTML = `<b>Tapak & yang perlu dicek di lapangan:</b> kaveling belahan selatan (7 × 14 m) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru. Muka rumah menghadap <b>barat</b> (akses lewat gang/jalan), belakang ke timur; utara berbatasan dengan kaveling belahan utara, selatan dengan bagian belakang deretan warung Jl. Amd. Fasad depan kena panas sore, jadi kisi kayu, teras dan tritisan di depan memang penting. Cek: lebar gang (muat mobil/truk atau hanya motor — memengaruhi biaya langsir), status dinding batas dengan tetangga, KDB/GSB setempat, saluran air, posisi meteran PLN/PAM, dan daya dukung tanah. <a href="https://www.google.com/maps/@-6.218536,106.721671,21z" target="_blank" rel="noopener">Lihat lokasi di Google Maps ↗</a>`;
+  $('warn').innerHTML = `<b>Tapak & yang perlu dicek di lapangan:</b> kaveling belahan selatan (11 × 10 m; muka 10 m ke gang, dalam 11 m) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru. Muka rumah menghadap <b>barat</b> (akses lewat gang/jalan), belakang ke timur; utara berbatasan dengan kaveling belahan utara, selatan dengan bagian belakang deretan warung Jl. Amd. Fasad depan kena panas sore, jadi kisi kayu, teras dan tritisan di depan memang penting. Cek: lebar gang (muat mobil/truk atau hanya motor — memengaruhi biaya langsir), status dinding batas dengan tetangga, KDB/GSB setempat, saluran air, posisi meteran PLN/PAM, dan daya dukung tanah. <a href="https://www.google.com/maps/@-6.218536,106.721671,21z" target="_blank" rel="noopener">Lihat lokasi di Google Maps ↗</a>`;
   // denah
   $('dn-name').textContent = `${nm}`;
   denahReset(d.id);
@@ -444,28 +445,26 @@ async function applySel() {
   // budget
   renderBudget(d, sp, total, R, ok);
   // timelapse table
-  let cum = 0; const secName = Object.fromEntries(RAB.sections.map(s => [s.code, s.name])), f = fac(SEL) / 1.18;
-  $('stg').querySelector('tbody').innerHTML = RAB.stages.map(s => { const c = s.total * f; cum += c; const over = cum > SEL.b * 1e6;
+  let cum = 0; const secName = Object.fromEntries(RAB.sections.map(s => [s.code, s.name])), f = 0;
+  $('stg').querySelector('tbody').innerHTML = RAB.stages.map(s => { const c = s.fisik * (s.furn ? facF(SEL) : fac(SEL)); cum += c; const over = cum > SEL.b * 1e6;
     return `<tr${over ? ' style="color:var(--mut)"' : ''}><td><b>${s.n}. ${esc(s.name)}</b></td><td>${Math.floor(s.start) + 1}–${Math.max(Math.floor(s.start) + 1, Math.ceil(s.end))}</td><td>${s.secs.map(c => esc(secName[c])).join(', ')}</td><td class="num">${jt(c)}</td><td class="num">${jt(cum)}${over ? ' ⚠' : ''}</td></tr>`; }).join('');
   $('stg-note').textContent = `Biaya tahap ${SEL.swa ? 'tanpa jasa kontraktor (swakelola)' : 'termasuk manajemen proyek 8 %'}${SEL.cad ? ' dan cadangan 10 %' : ''}. ⚠ = melewati budget Rp ${SEL.b} jt. Animasi timelapse memakai angka RAB yang sama; garis merah putus-putus di kurva = batas budget.`;
   // unduh
-  const dxf = d.id === 't60' ? [['downloads/A-01_Denah.dxf', 'A-01 Denah (.dxf)', 'AutoCAD, mm'], ['downloads/A-02_Tampak_Pagar.dxf', 'A-02 Tampak & pagar (.dxf)', 'AutoCAD, mm'], ['downloads/A-03_Potongan.dxf', 'A-03 Potongan (.dxf)', 'AutoCAD, mm'],
-    ['img/A-01_Denah.png', 'Denah sketsa HD (.png)', '300 dpi'], ['img/A-02_Tampak_Pagar.png', 'Tampak & pagar HD (.png)', '300 dpi'], ['img/A-03_Potongan.png', 'Potongan HD (.png)', '300 dpi']]
-    : [[`downloads/A-01_Denah_${d.id}.dxf`, 'A-01 Denah (.dxf)', 'AutoCAD, mm'], [`img/A-01_Denah_${d.id}.png`, 'Denah sketsa HD (.png)', '300 dpi']];
+  const dxf = [[`downloads/A-01_Denah_${d.id}.dxf`, 'A-01 Denah (.dxf)', 'AutoCAD, mm'], [`img/A-01_Denah_${d.id}.png`, 'Denah sketsa HD (.png)', '300 dpi']];
   $('dl').innerHTML = [...dxf, [`img/A-01_Denah_Berwarna_${d.id}.jpg`, 'Denah berwarna (.jpg)', 'full furnished'], ['#csv', `RAB ${SPN[sp]} (.csv)`, 'buka di Excel'],
     [`downloads/DreamHouse-3D-${d.id}-offline.html`, '3D offline (.html)', 'jalan tanpa internet']]
     .map(([h, b, s]) => `<a href="${h}" ${h === '#csv' ? 'data-csv' : 'download'}><b>${b}</b><span>${s}</span></a>`).join('');
   // iframes: reset jika desain berubah
   document.querySelectorAll('iframe[data-key]').forEach(f => { const u = iframeSrc(f.dataset.key); if (f.dataset.cur && f.dataset.cur !== u) { f.removeAttribute('src'); f.dataset.cur = ''; } });
 }
-function iframeSrc(k) { const beff = Math.round(SEL.b * 1e6 * 1.18 / fac(SEL)); return k === '3d' ? `3d.html?d=${SEL.d}` : `timelapse.html?d=${SEL.d}&s=${SEL.sp}&b=${beff}`; }
+function iframeSrc(k) { const dd = D_(SEL.d), beff = Math.round(SEL.b * 1e6 * dd.rab[SEL.sp].total / costOf(dd, SEL.sp, SEL)); return k === '3d' ? `3d.html?d=${SEL.d}` : `timelapse.html?d=${SEL.d}&s=${SEL.sp}&b=${beff}`; }
 
 // ---------- RAB ----------
 function renderRAB() {
   const R = RAB, d = D_(SEL.d);
   $('rab-title').textContent = `RAB Jakarta Barat · ${d.name.split(' ·')[0]} · ${SPN[SEL.sp]}`;
   $('rab-basis').textContent = `${R.basis}. Lokasi ${R.lokasi}. Luas bangunan ± ${R.luas_tertutup} m² + teras ${R.luas_teras} m².`;
-  const bld = R.sections.filter(s => !['A', 'L', 'M', 'N'].includes(s.code)).reduce((a, s) => a + s.total, 0);
+  const bld = R.sections.filter(s => !['A', 'L', 'M', 'N', 'O'].includes(s.code)).reduce((a, s) => a + s.total, 0);
   const mx = Math.max(...R.sections.map(s => s.total));
   $('bars').innerHTML = R.sections.map(s => `<div class="brow"><span>${s.code}. ${esc(s.name)}</span><div class="bar"><i style="width:${s.total / mx * 100}%"></i></div><span class="num">${jt(s.total)}</span></div>`).join('');
   $('secs').innerHTML = R.sections.map(s => `<details class="sec"><summary><span class="k">${s.code}</span><span>${esc(s.name)} <span class="mut" style="font-weight:400">· tahap ${s.stage}</span></span><span class="num">${rp(s.total)}</span></summary>
@@ -474,7 +473,7 @@ function renderRAB() {
   function totals() { const j = $('tJasa').checked ? R.jasa : 0, c = $('tCad').checked ? R.cadangan : 0, T = R.subtotal + j + c;
     $('totals').innerHTML = `<span>Subtotal pekerjaan fisik</span><span class="num">${rp(R.subtotal)}</span>` + ($('tJasa').checked ? `<span>Manajemen & keuntungan kontraktor 8 %</span><span class="num">${rp(j)}</span>` : '') +
       ($('tCad').checked ? `<span>Cadangan tak terduga 10 %</span><span class="num">${rp(c)}</span>` : '') + `<span class="T">TOTAL</span><span class="num T">${rp(T)}</span>`;
-    $('kpi').innerHTML = `<div class="big"><b>${jt(T)}</b><span>total RAB</span></div><div><b>${jt(T / R.luas_tertutup)}</b><span>per m² bangunan</span></div><div><b>${jt(bld / R.luas_tertutup)}</b><span>fisik bangunan per m²</span></div><div><b>${R.minggu} minggu</b><span>jadwal 9 tahap</span></div>`; }
+    $('kpi').innerHTML = `<div class="big"><b>${jt(T)}</b><span>total RAB</span></div><div><b>${jt(T / R.luas_tertutup)}</b><span>per m² bangunan</span></div><div><b>${jt(bld / R.luas_tertutup)}</b><span>fisik bangunan per m²</span></div><div><b>${R.minggu} minggu</b><span>jadwal 10 tahap</span></div>`; }
   $('tJasa').onchange = $('tCad').onchange = totals; totals();
   $('acuan').innerHTML = (R.acuan || []).map(a => `<tr><td>${esc(a.k)}</td><td>${esc(a.v)}</td></tr>`).join('');
 }
@@ -509,7 +508,7 @@ function renderBudget(d, sp, total, R, ok) {
   $('mtx').innerHTML = `<thead><tr><th>Desain</th>${['standar', 'ekonomis', 'hemat'].map(s => `<th class="num">${SPN[s]}</th>`).join('')}</tr></thead><tbody>` +
     DS.designs.map(x => `<tr><td><b>${esc(x.name.split(' ·')[0])}</b><br><span class="mut" style="font-size:12.5px">± ${x.area} m²</span></td>${['standar', 'ekonomis', 'hemat'].map(s => { const c = costOf(x, s, SEL), f = c <= bud, RR = f ? null : reach(scaled(x, s, SEL), bud);
       const cur = x.id === SEL.d && s === SEL.sp; return `<td class="num"${cur ? ' style="background:var(--gs);font-weight:700"' : ''}>${jt(c)}<br><span style="font-size:12.5px;color:${f ? 'var(--g)' : 'var(--mut)'}">${f ? '✓ selesai' : 'tahap ' + RR.done}</span></td>`; }).join('')}</tr>`).join('') + '</tbody>';
-  const msg = `Halo, saya merencanakan membangun rumah satu lantai di Joglo, Kembangan, Jakarta Barat (lahan 7×14 m, akses gang dari barat): ${d.name} ± ${d.area} m², spesifikasi ${SPN[sp].toLowerCase()}. Estimasi RAB saya ${jt(total)} dengan budget ${jt(bud)}. Boleh minta penawaran/konfirmasi harga? Detail denah, 3D dan RAB: ${SITE}`;
+  const msg = `Halo, saya merencanakan membangun rumah satu lantai di Joglo, Kembangan, Jakarta Barat (lahan 11×10 m, muka 10 m ke gang di barat): ${d.name} ± ${d.area} m², spesifikasi ${SPN[sp].toLowerCase()}. Estimasi RAB saya ${jt(total)} dengan budget ${jt(bud)}. Boleh minta penawaran/konfirmasi harga? Detail denah, 3D dan RAB: ${SITE}`;
   const tags = [sp].concat(SEL.swa ? ['swa'] : []);
   const list = [...KONTAK].map((c, i) => ({ c, i })).sort((a, b) => (tags.some(t => b.c.for.includes(t)) - tags.some(t => a.c.for.includes(t))) || a.i - b.i).map(x => x.c);
   $('kintro').innerHTML = `Toko dan jasa di sekitar Joglo/Kembangan didahulukan, lalu diurutkan yang paling cocok untuk <b>${esc(nm)} · ${SPN[sp]}${SEL.swa ? ' · swakelola' : ''}</b>. Tombol WhatsApp dan email sudah berisi ringkasan desain & RAB Anda, tinggal kirim.`;
@@ -547,7 +546,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelecto
 {
   const DIAG = [['D-zonasi.png', 'Zonasi'], ['D-sirkulasi.png', 'Sirkulasi tamu & keluarga'], ['D-bubble.png', 'Diagram bubble'], ['D-opsi.png', 'Perbandingan opsi taman'], ['D-iklim.png', 'Matahari & angin'], ['D-akustik.png', 'Akustik']];
   $('diag').innerHTML = DIAG.map(([f, t]) => `<button data-s="img/${f}"><img src="img/${f}" alt="" loading="lazy"><span>${t}</span></button>`).join('');
-  let SRC = {}, sheet = 'A-01', mode = 'sketsa', cur = '';
+  let SRC = {}, sheet = 'A-01', mode = 'warna', cur = '';
   const V = $('viewer'), I = $('vimg'); let s = 1, tx = 0, ty = 0;
   const apply = () => { I.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
   function fit() { if (!I.naturalWidth) return; const r = V.getBoundingClientRect(); s = Math.min(r.width / I.naturalWidth, r.height / I.naturalHeight) * .98; tx = (r.width - I.naturalWidth * s) / 2; ty = (r.height - I.naturalHeight * s) / 2; apply(); }
@@ -555,12 +554,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelecto
   function load(src, note) { if (src === cur) return; cur = src; I.src = src; $('hd').href = src; $('vnote').textContent = note || 'Seret untuk geser · cubit/scroll untuk zoom · ketuk dua kali untuk perbesar'; }
   function pick() { const o = SRC[sheet]; load(o[mode] || o.sketsa); document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); }
   denahReset = id => {
-    SRC = id === 't60' ? { 'A-01': { sketsa: 'img/A-01_Denah.png', warna: 'img/A-01_Denah_Berwarna_t60.jpg' }, 'A-02': { sketsa: 'img/A-02_Tampak_Pagar.png' }, 'A-03': { sketsa: 'img/A-03_Potongan.png' } }
-      : { 'A-01': { sketsa: `img/A-01_Denah_${id}.png`, warna: `img/A-01_Denah_Berwarna_${id}.jpg` } };
+    SRC = { 'A-01': { sketsa: `img/A-01_Denah_${id}.png`, warna: `img/A-01_Denah_Berwarna_${id}.jpg` } };
     $('sheet').innerHTML = Object.keys(SRC).map(k => `<option value="${k}">${{ 'A-01': 'A-01 Denah lantai', 'A-02': 'A-02 Tampak depan & pagar', 'A-03': 'A-03 Potongan A–A' }[k]}</option>`).join('');
-    $('diagW').style.display = id === 't60' ? '' : 'none';
-    $('dn-note').textContent = id === 't60' ? '' : 'Tampak depan, pagar dan detail potongan memakai bahasa fasad yang sama dengan Tipe 60 (lihat model 3D). Gambar kerja lengkap dibuat setelah desain final dipilih.';
-    sheet = 'A-01'; cur = ''; pick(); };
+    $('diagW').style.display = 'none';
+    $('dn-note').textContent = 'Lahan 11 × 10 m: muka rumah 10 m menghadap gang di barat, kedalaman 11 m. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.';
+    sheet = 'A-01'; mode = 'warna'; cur = ''; pick(); };
   $('mode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; if (mode === 'warna') { sheet = 'A-01'; $('sheet').value = 'A-01'; } pick(); };
   $('sheet').onchange = e => { sheet = e.target.value; if (!SRC[sheet][mode]) mode = 'sketsa'; pick(); };
   $('diag').onclick = e => { const b = e.target.closest('button'); if (b) { load(b.dataset.s, b.querySelector('span').textContent); V.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };

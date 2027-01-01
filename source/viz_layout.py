@@ -15,8 +15,8 @@ fig, axs = plt.subplots(1, len(ids), figsize=(6 * len(ids), 7))
 axs = [axs] if len(ids) == 1 else axs
 for ax, k in zip(axs, ids):
     d = DESIGNS[k]; obs = C.obstacles(d, False)
-    lot = box(150, 150, 6850, 13850); free = lot.difference(C.obstacles(d).buffer(C.R, join_style=2))
-    comps = list(getattr(free, 'geoms', [free])); main = min(comps, key=lambda g: g.distance(Point(3500, 800)))
+    LW, LD = d['site']['lot']; lot = box(150, 150, LW - 150, LD - 150); free = lot.difference(C.obstacles(d).buffer(C.R, join_style=2))
+    comps = list(getattr(free, 'geoms', [free])); main = min(comps, key=lambda g: g.distance(Point(8500, 300)))
     poly(ax, main, color='#bfe3bf'); [poly(ax, c, color='#f3b0a8') for c in comps if c is not main]
     poly(ax, obs, color='#333')
     for f in d['furn']:
@@ -25,5 +25,5 @@ for ax, k in zip(axs, ids):
         ax.annotate('', (cx + fx * 250, cy + fy * 250), (cx, cy), arrowprops=dict(arrowstyle='->', lw=.6))
         ax.text(cx, cy, f['k'][:5], fontsize=4.5, ha='center')
     for _, tag, p in C.door_swings(d): poly(ax, p, color='#ffd24a', alpha=.55)
-    ax.set_xlim(0, 7000); ax.set_ylim(YL[0], YL[1]) if YL else ax.set_ylim(2300, d['site']['build_end'] + 600); ax.set_aspect('equal'); ax.set_title(k); ax.set_xticks(range(0, 7001, 1000)); ax.grid(lw=.3)
+    ax.set_xlim(0, LW); ax.set_ylim(YL[0], YL[1]) if YL else ax.set_ylim(0, LD); ax.set_aspect('equal'); ax.set_title(k); ax.set_xticks(range(0, LW + 1, 1000)); ax.grid(lw=.3)
 plt.tight_layout(); plt.savefig('/tmp/layout.png', dpi=110)

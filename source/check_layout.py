@@ -47,15 +47,17 @@ def door_swings(d):
 
 
 def check(d, verbose=True):
-    lot = box(150, 150, 6850, 13850)
+    LW, LD = d["site"]["lot"]
+    lot = box(150, 150, LW - 150, LD - 150)
     obs = obstacles(d)
     free = lot.difference(obs.buffer(R, join_style=2))
     comps = list(getattr(free, "geoms", [free]))
-    start = Point(3500, 800)
+    g = [o for w in d["walls"] for o in w["openings"] if o["type"] == "gate"][0]
+    start = Point((g["s"] + g["e"]) / 2, 300)
     main = min(comps, key=lambda g: g.distance(start))
     probs = []
     for r in d["rooms"]:
-        if r["id"] in ("halaman",): continue
+        if r["id"] in ("halaman", "carport"): continue
         if not r["clear"].intersects(main):
             probs.append(f"RUANG tak terjangkau: {r['name']}")
     for f in d["furn"]:

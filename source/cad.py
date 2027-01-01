@@ -119,7 +119,7 @@ def render_png(doc, path, dpi=220, bbox=None):
 
 def title_block(msp, x, y, w, h, sheet, title, scale, th):
     rect(msp, x, y, w, h, "A-TTLB")
-    rows = [("PROYEK", "RUMAH TAMAN DALAM 7 × 14 m"), ("LOKASI", "Joglo, Kembangan, Jakarta Barat"), ("KLIEN", "M. Afta Jadid"),
+    rows = [("PROYEK", "RUMAH TAMAN DALAM 11 × 10 m"), ("LOKASI", "Joglo, Kembangan, Jakarta Barat"), ("KLIEN", "M. Afta Jadid"),
             ("JUDUL", title), ("SKALA", scale), ("TANGGAL", "01-01-2027"),
             ("STATUS", "PRA-RANCANGAN (bukan gambar kerja)"), ("LEMBAR", sheet)]
     rh = h / len(rows)
@@ -220,6 +220,10 @@ def draw_furn(msp):
             rect(msp, x, y, w, d, "A-FURN")
             msp.add_ellipse((x + w / 2, y + d / 2), major_axis=(w * 0.32, 0), ratio=0.7, dxfattribs={"layer": "A-FURN"})
             continue
+        if k == "car":
+            msp.add_lwpolyline([(x + 80, y), (x + w - 80, y), (x + w, y + 300), (x + w, y + d - 300), (x + w - 80, y + d), (x + 80, y + d), (x, y + d - 300), (x, y + 300)], close=True, dxfattribs={"layer": "A-FURN"})
+            rect(msp, x + 150, y + d * .22, w - 300, d * .5, "A-FURN"); text(msp, "mobil", x + w / 2, y + d / 2, 110, layer="A-FURN", rot=90)
+            continue
         if k == "tank":
             msp.add_circle((x + w / 2, y + d / 2), w / 2, dxfattribs={"layer": "A-FURN"})
             msp.add_circle((x + w / 2, y + d / 2), w / 2 - 80, dxfattribs={"layer": "A-FURN"})
@@ -291,18 +295,20 @@ def draw_garden(msp):
     tb = taman.bounds
     text(msp, "vertical garden", 280, (tb[1] + tb[3]) / 2, 75, layer="A-PLNT", color=3, rot=90)
     # front yard & service yard items
-    rect(msp, 350, 400, 700, 1900 - 800, "A-FURN"); text(msp, "motor", 700, 950, 70, layer="A-FURN", rot=90)
-    rect(msp, 1200, 400, 700, 1100, "A-FURN"); text(msp, "motor", 1550, 950, 70, layer="A-FURN", rot=90)
-    msp.add_circle((6300, 800), 380, dxfattribs={"layer": "A-PLNT", "color": 3})
-    rect(msp, 2300, 450, 800, 700, "A-HIDDEN"); text(msp, "septic biotech", 2700, 800, 70, layer="A-FURN")
+    st = getattr(G, "site", None) or {}
+    for mx in st.get("motors", [700, 1550]):
+        rect(msp, mx - 350, 400, 700, 1100, "A-FURN"); text(msp, "motor", mx, 950, 70, layer="A-FURN", rot=90)
+    ft = st.get("ftree", [6300, 800]); msp.add_circle(tuple(ft), 380, dxfattribs={"layer": "A-PLNT", "color": 3})
+    sx, sy = st.get("septic", [2300, 450]); rect(msp, sx, sy, 800, 700, "A-HIDDEN"); text(msp, "septic biotech", sx + 400, sy + 350, 70, layer="A-FURN")
     msp.add_circle((900, 7600 - 700), 300, dxfattribs={"layer": "A-HIDDEN"}) if False else None
     msp.add_circle((2250, 8650 - 1350), 1, dxfattribs={"layer": "A-HIDDEN"}) if False else None
     # sumur resapan
     srx, sry = (2750, 8500) if G.garden.get("sr") is None else G.garden["sr"]
     msp.add_circle((srx, sry), 300, dxfattribs={"layer": "A-HIDDEN"})
     text(msp, "SR", srx, sry, 90, layer="A-ANNO", color=1)
-    msp.add_line((900, 13300), (5700, 13300), dxfattribs={"layer": "A-HIDDEN"})
-    text(msp, "jemuran", 3300, 13420, 80, layer="A-FURN")
+    LW, LD = st.get("lot", [7000, 14000])
+    msp.add_line((900, LD - 700), (LW * .55, LD - 700), dxfattribs={"layer": "A-HIDDEN"})
+    text(msp, "jemuran", LW * .3, LD - 580, 80, layer="A-FURN")
 
 
 def sheet_A01():

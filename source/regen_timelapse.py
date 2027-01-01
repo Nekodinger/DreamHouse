@@ -10,7 +10,7 @@ build=ins_before(build,"// ---------- walls ----------","tagAll(8);")
 build=ins_before(build,"// ---------- fences ----------","tagWalls();")
 build=ins_before(build,"// kisi kayu depan KT anak","tagAll(8);")
 build=ins_before(build,"// ---------- furniture (detail","tagAll(5);")
-build=ins_before(build,"// ---------- roof ----------","tagAll(9);")
+build=ins_before(build,"// ---------- roof ----------","tagFurn();")
 build=ins_before(build,"// ---------- plafon & lampu","tagAll(4);")
 a=t.index('const STAGED = [];'); e='  else { o.userData.stage = 3; o.userData.grow = true; if (m === MAT.plaster) o.userData.paint = true; } } }'
 helpers=t[a:t.index(e)+len(e)]
