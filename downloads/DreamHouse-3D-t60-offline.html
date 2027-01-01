@@ -510,19 +510,23 @@ const H_WALL = 3500;
 const SLOPE = 0.5774;
 function roofZ(y, x) { for (const r of ST.gables) if (y >= r.y0 - 1 && y <= r.y1 + 1 && (x === undefined || (x >= r.x0 - 300 && x <= r.x1 + 300))) { const half = (r.y1 - r.y0) / 2; return r.eave_z + (half - Math.abs(y - r.ridge)) * SLOPE + 100; }
   for (const f of ST.flats) if (y >= f.y0 - 1 && y <= f.y1 + 1 && (x === undefined || (x >= f.x0 - 300 && x <= f.x1 + 300))) return f.z + 200; return 2400; }
-function partyWall(x, yEnd) {   // dinding batas: profil mengikuti atap
+function partyWall(x, yEnd, w) {   // dinding batas: profil mengikuti atap (boleh berjendela, mis. sisi gang)
   const ys = new Set([1500, yEnd]); for (const r of ST.gables) [r.y0, r.ridge, r.y1].forEach(v => ys.add(Math.max(1500, Math.min(yEnd, v))));
   for (const f of ST.flats) [f.y0, f.y1].forEach(v => ys.add(Math.max(1500, Math.min(yEnd, v))));
   const arr = [...ys].sort((a, b) => a - b), P = [[1500, 0]];
   arr.forEach((y, i) => { const zl = i ? roofZ(y - 2, x) : roofZ(y + 2, x), zr = roofZ(Math.min(yEnd, y + 2), x); P.push([y, i ? zl : zr]); if (i && i < arr.length - 1 && Math.abs(zl - zr) > 5) P.push([y, zr]); });
   P.push([yEnd, 0]);
   const sh = new THREE.Shape(P.map(([y, z]) => new THREE.Vector2(M(y), M(z))));
+  const wins = (w && w.openings || []).filter(o => o.type === 'window' || o.type === 'highwin');
+  for (const o of wins) { const z0 = FLOOR + o.sill, z1 = FLOOR + (o.head || 2400);
+    sh.holes.push(new THREE.Path([new THREE.Vector2(M(o.s), M(z0)), new THREE.Vector2(M(o.e), M(z0)), new THREE.Vector2(M(o.e), M(z1)), new THREE.Vector2(M(o.s), M(z1))])); }
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.15, bevelEnabled: false });
   const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.5, uv.getY(i) / 1.5);
   g.rotateY(Math.PI / 2);
   const m = new THREE.Mesh(g, MAT.plaster); m.position.x = M(x); m.castShadow = m.receiveShadow = true; house.add(m);
+  for (const o of wins) fillOpening(w, o, false, w.a[0], FLOOR + o.sill, FLOOR + (o.head || 2400));
 }
-for (const w of D.walls) if (w.kind === 'party') partyWall(w.a[0] < LW / 2 ? 0 : LW - 150, Math.max(w.a[1], w.b[1]));
+for (const w of D.walls) if (w.kind === 'party') partyWall(w.a[0] < LW / 2 ? 0 : LW - 150, Math.max(w.a[1], w.b[1]), w);
 
 function wallPieces(w) {
   const hz = w.a[1] === w.b[1], t = w.t / 2;
@@ -615,7 +619,7 @@ for (const w of D.walls) if (w.kind === 'house') wallPieces(w);
 // ---------- fences ----------
 for (const w of D.walls) {
   if (w.kind === 'fence_side') { const y0 = Math.min(w.a[1], w.b[1]), y1 = Math.max(w.a[1], w.b[1]);
-    addBox(house, w.a[0] - 75, y0 - (y0 < 100 ? 75 : 0), 0, w.a[0] + 75, y1 + (y1 > 13800 ? 75 : 0), w.h, 'plasterGrey'); }
+    addBox(house, w.a[0] - 75, y0 - (y0 < 100 ? 75 : 0), 0, w.a[0] + 75, y1 + (y1 > LD - 300 ? 75 : 0), w.h, 'plasterGrey'); }
   if (w.kind === 'fence_mid') { const x0 = Math.min(w.a[0], w.b[0]) - 75, x1 = Math.max(w.a[0], w.b[0]) + 75, y0 = Math.min(w.a[1], w.b[1]) - 75, y1 = Math.max(w.a[1], w.b[1]) + 75;
     addBox(house, x0, y0, 0, x1, y1, w.h - 300, 'plasterGrey'); addBox(house, x0, y0, w.h - 300, x1, y1, w.h, 'roster'); }
 }
@@ -1068,7 +1072,7 @@ const PPL = (() => {
       const cands = [front(380), ...[-700, 700].map(s => { const p2 = front(380); return [p2[0] + ld[0] * s, p2[1] + ld[1] * s]; }), [c[0] + ld[0] * (len + 330), c[1] + ld[1] * (len + 330)], [c[0] - ld[0] * (len + 330), c[1] - ld[1] * (len + 330)]];
       const app = cands.find(([x, y]) => { const c2 = nearestFree(x, y, 2); return c2 && reach[idx(...c2)]; }) || cands[0], seat = [c[0] + fx * half * .15, c[1] + fy * half * .15];
       const inTamu = room('tamu') && c[0] < room('tamu').b[2] && c[1] < room('tamu').b[3] && c[1] > room('tamu').b[1];
-      add('duduk di sofa', ...app, Math.atan2(fx, fy), 'sit', D.id === 't60' && inTamu ? 'tamu' : 'kel', seat); }
+      add('duduk di sofa', ...app, Math.atan2(fx, fy), 'sit', (ST.guest || D.id === 't60') && inTamu ? 'tamu' : 'kel', seat); }
     if (f.k === 'bed') { const cand = [[f.x - 330, f.y + f.d / 2, Math.PI / 2], [f.x + f.w + 330, f.y + f.d / 2, -Math.PI / 2], [f.x + f.w / 2, f.y - 330, 0], [f.x + f.w / 2, f.y + f.d + 330, Math.PI]];
       const ok = cand.find(([x, y]) => { const c2 = nearestFree(x, y, 2); return c2 && reach[idx(...c2)]; }) || cand[0]; add('istirahat di kamar', ok[0], ok[1], ok[2], 'stand', 'kel'); }
   }
@@ -1101,7 +1105,7 @@ const PPL = (() => {
   const hasTamu = !!room('tamu');
   const roles = [{ n: 'Ayah', kid: false }, { n: 'Ibu', kid: false }, { n: 'Anak', kid: true }];
   if (D.area < 40) roles.pop();
-  if (hasTamu && D.id === 't60') roles.push({ n: 'Tamu', kid: false, guest: true });
+  if (hasTamu && (ST.guest || D.id === 't60')) roles.push({ n: 'Tamu', kid: false, guest: true });
   roles.forEach((r, i) => {
     const m = person(i, r.kid, r.guest); grp.add(m.g);
     const list = POI.filter(p => r.guest ? (p.who === 'tamu' || p.who === 'semua') : (p.who !== 'tamu')).filter(p => report.find(q => q.p === p).ok);

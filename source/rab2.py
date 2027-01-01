@@ -89,7 +89,7 @@ def rab(d, spec):
     counter = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" not in (f.get("label") or ""))
     bar = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" in (f.get("label") or ""))
     n_main = max(4, round(L / 8)); n_prak = round(L / 3)
-    weeks = 20 if d["id"] == "t60" else max(11, round(20 * (d["area"] / 60) ** .62))
+    weeks = 20 if d["id"] in ("t60", "l60") else max(11, round(20 * (d["area"] / 60) ** .62))
     nk = len(kms)
     S = [
         ("A", "Pekerjaan persiapan", 1, [
@@ -214,7 +214,7 @@ def rab(d, spec):
                            fisik=fis, total=round(fis * (1 + mark)), furn=n == 10, secs=[s["code"] for s in sections if s["stage"] == n]))
     furn = sum(s["total"] for s in sections if s["code"] == "O")
     jasa, cad = round((sub - furn) * JASA), round(sub * CADANGAN)
-    return dict(design=d["id"], spec=spec, title=f"{d['name']} · {SPECS[spec]['label']}", lokasi=LOKASI, acuan=ACUAN, ikk=round(REG, 4),
+    return dict(design=d["id"], spec=spec, title=f"{d['name']} · {SPECS[spec]['label']}", lokasi=LOKASI, acuan=ACUAN[:-1] + [dict(k="Kondisi tapak", v=d["site"].get("tapak", ACUAN[-1]["v"]))], ikk=round(REG, 4),
                 basis=f"Perkiraan harga awal 2027 (material + upah), spesifikasi {SPECS[spec]['label'].lower()}",
                 qty=dict(L=round(L, 1), wall_area=round(wall_area, 1), roof_area=round(roof_area, 1), floor_in=round(floor_in, 1), ceil_area=round(ceil, 1), win_area=round(win_area, 2)),
                 sections=sections, subtotal=sub, jasa=jasa, jasa_pct=JASA, cadangan=cad, cadangan_pct=CADANGAN, total=sub + jasa + cad, furnitur=furn,
@@ -299,4 +299,12 @@ if __name__ == "__main__":
         summary.append(dict(id=d["id"], name=d["name"], area=d["area"], kt=d["kt"], desc=d["desc"], rab=tots,
                             rooms=[dict(name=r["name"], area=r["area"], zone=r["zone"], akses=r["akses"]) for r in d["rooms"]]))
         print(d["id"], {sp: round(v["total"] / 1e6, 1) for sp, v in tots.items()}, "minggu", tots["standar"]["minggu"])
-    json.dump(dict(specs=SPECS, designs=summary), open(f"{out}/designs.json", "w"), ensure_ascii=False, indent=1)
+    LOT = os.environ.get("DH_LOT", "520")
+    for s in summary: s["lot"] = LOT
+    try:
+        old = [s for s in json.load(open(f"{out}/designs.json"))["designs"] if s.get("lot", "1110") != LOT]
+    except Exception:
+        old = []
+    for s in old: s.setdefault("lot", "1110")
+    allv = summary + old if LOT == "520" else old + summary
+    json.dump(dict(specs=SPECS, lots={"520": "5 × 20 m", "1110": "11 × 10 m"}, designs=allv), open(f"{out}/designs.json", "w"), ensure_ascii=False, indent=1)

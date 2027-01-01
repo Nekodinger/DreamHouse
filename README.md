@@ -1,10 +1,10 @@
-# DreamHouse — Rumah Taman Dalam 10 × 11 m
+# DreamHouse — Rumah Taman Dalam 5 × 20 m / 11 × 10 m
 
-Web app pra-rancangan rumah satu lantai di lahan 10 × 11 m dengan taman dalam (courtyard). Alurnya **budget dulu**: pengguna memasukkan budget, aplikasi merekomendasikan desain dan spesifikasi yang cukup, lalu semua fitur menyesuaikan desain itu.
+Web app pra-rancangan rumah satu lantai dengan dua pilihan lahan: **5 × 20 m** (default; muka 5 m ke selatan, gang 1 m di sisi barat) atau **11 × 10 m**. Alurnya **budget dulu**: pengguna memilih ukuran lahan, memasukkan budget, aplikasi merekomendasikan desain dan spesifikasi yang cukup, lalu semua fitur menyesuaikan desain itu.
 
 ## Alur
 1. **Masukkan budget** (opsi swakelola dan cadangan 10 %).
-2. **Pilih desain**: Tipe 54 (desain penuh), Tipe 49, Tipe 34 (rumah tumbuh), Tipe 28 (inti mini), semuanya dengan carport, masing-masing dalam spesifikasi standar, ekonomis, atau hemat.
+2. **Pilih desain**: lahan 5 × 20 m → Tipe 65 (desain penuh, taman dalam, tamu terpisah), Tipe 52 (taman dalam), Tipe 46 (ringkas), Tipe 33 (rumah tumbuh), semuanya dengan parkir 2 motor dan taman + jemur di belakang; lahan 11 × 10 m → Tipe 54, 49, 34, 28 dengan carport; masing-masing dalam spesifikasi standar, ekonomis, atau hemat.
 3. **Ringkasan, Denah, 3D, RAB, Budget & kontak, Timelapse, Unduh** semuanya mengikuti pilihan itu. Pilihan tersimpan di browser dan bisa diubah lewat chip di header.
 
 ## Data

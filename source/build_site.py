@@ -13,7 +13,7 @@ mods={"three":"three.module.min.js","three/addons/controls/OrbitControls.js":"Or
 b64={k:'data:text/javascript;base64,'+base64.b64encode(open(V+f,'rb').read()).decode() for k,f in mods.items()}
 imp2='<script type="importmap">\n'+json.dumps({"imports":b64})+'\n</script>'
 os.makedirs('/home/claude/dh/downloads',exist_ok=True)
-for d in ['t60','t45','t36','t27']:
+for d in [x['id'] for x in json.load(open('/home/claude/dh/data/designs.json'))['designs']]:
     data=open(f'/home/claude/dh/data/house_{d}.json').read()
     o=re.sub(r'<script type="importmap">.*?</script>', lambda m: imp2, t, flags=re.S).replace('/*DATA*/',data)
     open(f'/home/claude/dh/downloads/DreamHouse-3D-{d}-offline.html','w').write(o)

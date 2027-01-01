@@ -117,9 +117,12 @@ def render_png(doc, path, dpi=220, bbox=None):
     plt.close(fig)
 
 
+PROJ_LOT = "11 × 10 m"
+
+
 def title_block(msp, x, y, w, h, sheet, title, scale, th):
     rect(msp, x, y, w, h, "A-TTLB")
-    rows = [("PROYEK", "RUMAH TAMAN DALAM 11 × 10 m"), ("LOKASI", "Joglo, Kembangan, Jakarta Barat"), ("KLIEN", "M. Afta Jadid"),
+    rows = [("PROYEK", f"RUMAH TAMAN DALAM {PROJ_LOT}"), ("LOKASI", "Joglo, Kembangan, Jakarta Barat"), ("KLIEN", "M. Afta Jadid"),
             ("JUDUL", title), ("SKALA", scale), ("TANGGAL", "01-01-2027"),
             ("STATUS", "PRA-RANCANGAN (bukan gambar kerja)"), ("LEMBAR", sheet)]
     rh = h / len(rows)

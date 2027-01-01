@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DreamHouse — Rumah Taman Dalam 10×11</title>
-<meta name="description" content="Masukkan budget, pilih desain Rumah Taman Dalam 10 × 11 m (Tipe 28–54), lalu lihat denah, model 3D, RAB Jakarta Barat, timelapse pembangunan dan kontak untuk konfirmasi harga.">
-<meta property="og:title" content="DreamHouse — Rumah Taman Dalam 10×11">
+<title>DreamHouse — Rumah Taman Dalam 5×20 / 11×10</title>
+<meta name="description" content="Pilih ukuran lahan (5 × 20 m atau 11 × 10 m), masukkan budget, pilih desain Rumah Taman Dalam, lalu lihat denah, model 3D, RAB Jakarta Barat, timelapse pembangunan dan kontak untuk konfirmasi harga.">
+<meta property="og:title" content="DreamHouse — Rumah Taman Dalam 5×20 / 11×10">
 <meta property="og:image" content="img/R-front.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -157,7 +157,7 @@ input[type=range]{width:100%;accent-color:var(--g);height:34px}
 .dl a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;background:var(--card);border-radius:10px;text-decoration:none;color:var(--ink);min-height:56px}
 .dl a span{font-size:13px;color:var(--mut)}</style>
 <header class="appbar"><div class="wrap">
-  <div class="logo">Dream<span>House</span><i class="lx"> · 10×11</i></div>
+  <div class="logo">Dream<span>House</span><i class="lx" id="lx"> · 5×20</i></div>
   <button class="chip" id="chip" aria-label="Ubah budget atau desain"></button>
   <nav class="tabs" id="tabs">
     <a href="#ringkasan">Ringkasan</a><a href="#denah">Denah</a><a href="#3d">3D</a><a href="#rab">RAB</a><a href="#budget">Budget</a><a href="#timelapse">Timelapse</a><a href="#unduh">Unduh</a>
@@ -197,14 +197,25 @@ body.ready.gate #gate{display:block}
 .kc .act a.wa{background:#1f8f4e;color:#fff;border-color:#1f8f4e}
 .kc .fit{font-size:13px}
 .rtab td.num{width:6em}
+.lotsel{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:6px 0 16px}
+.lotsel .lbl{flex-basis:100%;font-size:13px;font-weight:700;color:var(--mut)}
+.lotsel button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;flex:1 1 220px}
+.lotsel button b{font:800 18px Archivo,sans-serif}.lotsel button small{font-size:12.5px;color:var(--mut);font-weight:500}
+.lotsel button.on{outline:3px solid var(--g);outline-offset:1px;background:var(--gs);border-color:var(--g)}
+.dcard .im .pl.tall{width:15%;aspect-ratio:1540/5712}
 .fnote{font-size:13px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0}
 </style>
 
 <!-- ============ GATE: BUDGET DULU ============ -->
 <section id="gate"><div class="wrap">
-  <div class="steps"><span><b>1</b> Masukkan budget</span><span>→</span><span><b>2</b> Pilih desain</span><span>→</span><span><b>3</b> Denah, 3D, RAB & timelapse menyesuaikan</span></div>
+  <div class="steps"><span><b>1</b> Lahan & budget</span><span>→</span><span><b>2</b> Pilih desain</span><span>→</span><span><b>3</b> Denah, 3D, RAB & timelapse menyesuaikan</span></div>
   <h1>Mulai dari budget Anda</h1>
   <p class="mut">Semua fitur (denah, model 3D, RAB Jakarta Barat, timelapse, dan kontak untuk konfirmasi harga) mengikuti desain yang cocok dengan budget ini.</p>
+  <div class="lotsel" id="lotsel" role="radiogroup" aria-label="Ukuran lahan">
+    <span class="lbl">Ukuran lahan</span>
+    <button data-l="520" role="radio" class="on"><b>5 × 20 m</b><small>muka 5 m ke selatan · gang 1 m di barat</small></button>
+    <button data-l="1110" role="radio"><b>11 × 10 m</b><small>muka 10 m ke gang di barat</small></button>
+  </div>
   <div class="bin">
     <div class="bbox">
       <label for="bud">Budget bangun rumah (di luar harga tanah)</label>
@@ -351,7 +362,22 @@ const SITE = 'https://dreamhouse-delta.vercel.app/';
 const SPW = { standar: 1, ekonomis: .92, hemat: .84 };
 const SPN = { standar: 'Standar', ekonomis: 'Ekonomis', hemat: 'Hemat' };
 const AC = { publik: 'publik', semi: 'tamu & keluarga', privat: 'privat', servis: 'keluarga / servis', taman: 'keluarga', luar: 'luar' };
-let DS = null, SEL = null, RAB = null;
+let DS = null, SEL = null, RAB = null, ALL = [], LOT = '520';
+const LT = {
+  '520': { s: '5×20', lahan: 'lahan 5 × 20 m', park: 'bangunan + parkir motor',
+    desc: ' Rumah memanjang dengan lorong di sisi timur sampai pintu belakang; jendela kamar menghadap gang di barat; taman dan jemuran menyatu di belakang.',
+    note: 'Lahan 5 × 20 m: muka rumah 5 m menghadap selatan, memanjang 20 m ke utara; gang 1 m di sisi barat (dinding barat berjendela), sisi timur menempel tetangga. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.',
+    wa: 'lahan 5×20 m, muka 5 m ke selatan, gang 1 m di sisi barat',
+    warn: 'kaveling 5 × 20 m (muka 5 m menghadap selatan, memanjang 20 m ke utara) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru — hasil bagi dua lahan 11 × 20 m setelah disisihkan <b>gang 1 m di sisi barat</b>. Dinding barat berbatasan gang sehingga diberi jendela (pakai kaca buram/teralis untuk privasi); dinding timur menempel tetangga tanpa jendela, jadi cahaya tambahan datang dari taman dalam dan jendela atas. Gang 1 m hanya muat motor & gerobak, jadi material dilangsir manual (sudah masuk RAB) dan mobil tidak bisa parkir di kaveling. Cek: status gang (jalan bersama/umum) dan izin membuka jendela ke gang, status dinding batas timur, KDB/GSB setempat, saluran air di gang, posisi meteran PLN/PAM, dan daya dukung tanah.' },
+  '1110': { s: '11×10', lahan: 'lahan 11 × 10 m', park: 'bangunan + carport',
+    desc: ' Tamu cukup sampai ruang depan; taman dalam menjadi penyekat cahaya, udara dan bunyi.',
+    note: 'Lahan 11 × 10 m: muka rumah 10 m menghadap gang di barat, kedalaman 11 m. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.',
+    wa: 'lahan 11×10 m, muka 10 m ke gang di barat',
+    warn: 'kaveling belahan selatan (11 × 10 m; muka 10 m ke gang, dalam 11 m) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru. Muka rumah menghadap <b>barat</b> (akses lewat gang/jalan), belakang ke timur; utara berbatasan dengan kaveling belahan utara, selatan dengan bagian belakang deretan warung Jl. Amd. Fasad depan kena panas sore, jadi kisi kayu, teras dan tritisan di depan memang penting. Cek: lebar gang (muat mobil/truk atau hanya motor — memengaruhi biaya langsir), status dinding batas dengan tetangga, KDB/GSB setempat, saluran air, posisi meteran PLN/PAM, dan daya dukung tanah.' },
+};
+function setLot(l) { LOT = LT[l] ? l : '520'; DS.designs = ALL.filter(d => (d.lot || '1110') === LOT);
+  document.querySelectorAll('#lotsel button').forEach(b => { const on = b.dataset.l === LOT; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('lx').textContent = ' · ' + LT[LOT].s; }
 const parse = v => Math.max(0, parseFloat(String(v).replace(/[^\d,.]/g, '').replace(',', '.')) || 0);
 // faktor biaya: subtotal fisik × (1 + jasa + cadangan)
 const fac = s => 1 + (s.swa ? 0 : .08) + (s.cad ? .10 : 0);
@@ -370,18 +396,18 @@ function recommend(s) {
     const sc = d.area * SPW[sp]; if (!best || sc > best.sc + 1e-9 || (Math.abs(sc - best.sc) < 1e-9 && c < best.c)) best = { d: d.id, sp, c, sc };
   }
   if (best) return { ...best, fit: true };
-  const d = DS.designs.find(x => x.id === 't27'); return { d: 't27', sp: 'hemat', c: costOf(d, 'hemat', s), fit: false };
+  const d = DS.designs.reduce((a, x) => costOf(x, 'hemat', s) < costOf(a, 'hemat', s) ? x : a); return { d: d.id, sp: 'hemat', c: costOf(d, 'hemat', s), fit: false };
 }
-const D_ = id => DS.designs.find(d => d.id === id);
+const D_ = id => ALL.find(d => d.id === id);
 
 // ---------- GATE ----------
 const Q = [150, 180, 250, 300, 350, 450, 550];
 $('quick').innerHTML = Q.map(v => `<button data-v="${v}">${v} jt</button>`).join('');
 let gsel = null;
-function gstate() { return { b: parse($('bud').value), swa: $('swa').checked, cad: $('cad').checked }; }
+function gstate() { return { b: parse($('bud').value), swa: $('swa').checked, cad: $('cad').checked, lot: LOT }; }
 function gcalc() {
   const s = gstate(), r = recommend(s), d = D_(r.d);
-  gsel = gsel && gsel.b === s.b && gsel.swa === s.swa && gsel.cad === s.cad ? gsel : null;
+  gsel = gsel && gsel.b === s.b && gsel.swa === s.swa && gsel.cad === s.cad && gsel.lot === s.lot ? gsel : null;
   if (r.fit) { $('gv').className = 'verdict ok'; $('gv').textContent = `Rekomendasi: ${d.name.split(' ·')[0]} · ${SPN[r.sp]}`;
     $('gvs').innerHTML = `Perkiraan ${jt(r.c)} dari budget ${jt(s.b * 1e6)} · sisa ${jt(s.b * 1e6 - r.c)}. ${esc(d.kt)}. ${esc(d.desc)}`; }
   else { const R = reach(scaled(d, 'hemat', s), s.b * 1e6); $('gv').className = 'verdict no';
@@ -395,7 +421,7 @@ function gcalc() {
       const on = gsel ? gsel.d === d.id && gsel.sp === sp : r.d === d.id && r.sp === sp;
       return `<button class="sp${fit ? ' fit' : ''}${on ? ' on' : ''}" data-d="${d.id}" data-sp="${sp}"><b>${SPN[sp]}</b><span class="num">${jt(c)}</span>
         <small>${fit ? '✓ selesai · ' + d.rab[sp].minggu + ' minggu' : 'sampai tahap ' + R.done + ' dari 10'}</small></button>`; }).join('');
-    return `<div class="dcard${r.d === d.id ? ' best' : ''}"><div class="im"><img src="img/R-front_${d.id}.jpg" alt="Perspektif ${esc(d.name)}" loading="lazy"><img class="pl" src="img/A-01_Denah_Berwarna_${d.id}.jpg" alt="" loading="lazy"></div>
+    return `<div class="dcard${r.d === d.id ? ' best' : ''}"><div class="im"><img src="img/R-front_${d.id}.jpg" alt="Perspektif ${esc(d.name)}" loading="lazy"><img class="pl${LOT === '520' ? ' tall' : ''}" src="img/A-01_Denah_Berwarna_${d.id}.jpg" alt="" loading="lazy"></div>
       <div class="bd">${r.d === d.id ? `<span class="tag">${r.fit ? 'Rekomendasi' : 'Paling terjangkau'}</span>` : ''}<h4>${esc(d.name)}</h4><div class="note">± ${d.area} m² · ${esc(d.kt)}</div>${rows}</div></div>`; }).join('');
 }
 $('gopt').onclick = e => { const b = e.target.closest('.sp'); if (!b) return; const s = gstate(); choose({ ...s, d: b.dataset.d, sp: b.dataset.sp }); };
@@ -404,13 +430,15 @@ $('bud').oninput = () => { $('budR').value = Math.min(700, Math.max(100, parse($
 $('budR').oninput = () => { $('bud').value = $('budR').value; gcalc(); };
 $('quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('bud').value = b.dataset.v; $('budR').value = b.dataset.v; gcalc(); };
 $('swa').onchange = gcalc; $('cad').onchange = gcalc;
-function openGate() { if (SEL) { $('bud').value = SEL.b; $('budR').value = SEL.b; $('swa').checked = SEL.swa; $('cad').checked = SEL.cad; gsel = { ...SEL }; }
+$('lotsel').onclick = e => { const b = e.target.closest('button'); if (!b) return; setLot(b.dataset.l); gsel = null; gcalc(); };
+function openGate() { if (SEL) { setLot(SEL.lot); $('bud').value = SEL.b; $('budR').value = SEL.b; $('swa').checked = SEL.swa; $('cad').checked = SEL.cad; gsel = { ...SEL }; }
   document.body.classList.add('gate'); gcalc(); scrollTo(0, 0); }
 document.addEventListener('click', e => { const a = e.target.closest('[data-gate]'); if (a) { e.preventDefault(); openGate(); } });
 $('chip').onclick = openGate;
 
 function choose(s) {
   if (!(s.b > 0)) { $('bud').focus(); return; }
+  s.lot = (D_(s.d) || {}).lot || s.lot || LOT; setLot(s.lot);
   SEL = s; try { localStorage.setItem('dh_sel', JSON.stringify(s)); } catch (e) {}
   document.body.classList.add('ready'); document.body.classList.remove('gate');
   applySel(); if (!location.hash || location.hash === '#') location.hash = '#ringkasan'; else route(true); scrollTo(0, 0);
@@ -420,23 +448,23 @@ function choose(s) {
 let denahReset = () => {};
 async function applySel() {
   const d = D_(SEL.d), sp = SEL.sp, nm = d.name.split(' ·')[0];
-  $('chip').innerHTML = `Rp ${SEL.b.toLocaleString('id-ID')} jt · ${esc(nm)} · ${SPN[sp]} <u>Ubah</u>`;
+  $('chip').innerHTML = `${LT[LOT].s} · Rp ${SEL.b.toLocaleString('id-ID')} jt · ${esc(nm)} · ${SPN[sp]} <u>Ubah</u>`;
   document.querySelectorAll('.dname').forEach(e => e.textContent = `${nm} · ${SPN[sp]}`);
   RAB = await (await fetch(`data/rab_${d.id}_${sp}.json`)).json();
   const total = costOf(d, sp, SEL), R = reach(scaled(d, sp, SEL), SEL.b * 1e6), ok = total <= SEL.b * 1e6;
   const tam = d.rooms.find(r => r.name.startsWith('TAMAN'));
   // ringkasan
   $('h-title').textContent = `Rumah Taman Dalam · ${nm}`;
-  $('h-desc').textContent = d.desc + ' Tamu cukup sampai ruang depan; taman dalam menjadi penyekat cahaya, udara dan bunyi.';
+  $('h-desc').textContent = d.desc + LT[LOT].desc;
   $('h-img').src = `img/R-front_${d.id}.jpg`;
-  $('facts').innerHTML = [[`110 m²`, 'lahan 11 × 10 m'], [`± ${d.area} m²`, 'bangunan + carport'], [`${tam.area.toLocaleString('id-ID')} m²`, 'taman dalam'],
+  $('facts').innerHTML = [[`${LOT === '520' ? 100 : 110} m²`, LT[LOT].lahan], [`± ${d.area} m²`, LT[LOT].park], [`${tam.area.toLocaleString('id-ID')} m²`, tam.name.toLowerCase()],
     [jt(total), `RAB ${SPN[sp].toLowerCase()} (Jakbar)`], [`${RAB.minggu} minggu`, 'perkiraan pembangunan'], [d.kt.split(',')[0], d.kt.split(',').slice(1).join(',') || 'dapur, KM']]
     .map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('h-bud').innerHTML = ok ? `<b style="color:var(--g)">✓ Budget ${jt(SEL.b * 1e6)} cukup sampai rumah selesai</b> · perkiraan ${jt(total)}, sisa ${jt(SEL.b * 1e6 - total)}${SEL.swa ? ' (swakelola)' : ''}.`
     : `<b style="color:var(--r)">Budget ${jt(SEL.b * 1e6)} sampai tahap ${R.done}${R.part ? ' + ' + Math.round(R.part.p * 100) + ' % tahap ' + R.part.n : ''}</b> dari 10 · perlu ${jt(total)} untuk selesai (kurang ${jt(total - SEL.b * 1e6)}). <a href="#budget">Lihat rincian & kontak →</a>`;
   $('c-plan').src = `img/A-01_Denah_Berwarna_${d.id}.jpg`; $('c-air').src = `img/R-air_${d.id}.jpg`; $('c-top').src = `img/R-top_${d.id}.jpg`; $('c-tl').src = `img/R-air_${d.id}.jpg`;
   $('rooms').innerHTML = d.rooms.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${r.area.toFixed(2).replace('.', ',')}</td><td>${esc(r.akses)}</td></tr>`).join('');
-  $('warn').innerHTML = `<b>Tapak & yang perlu dicek di lapangan:</b> kaveling belahan selatan (11 × 10 m; muka 10 m ke gang, dalam 11 m) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru. Muka rumah menghadap <b>barat</b> (akses lewat gang/jalan), belakang ke timur; utara berbatasan dengan kaveling belahan utara, selatan dengan bagian belakang deretan warung Jl. Amd. Fasad depan kena panas sore, jadi kisi kayu, teras dan tritisan di depan memang penting. Cek: lebar gang (muat mobil/truk atau hanya motor — memengaruhi biaya langsir), status dinding batas dengan tetangga, KDB/GSB setempat, saluran air, posisi meteran PLN/PAM, dan daya dukung tanah. <a href="https://www.google.com/maps/@-6.218536,106.721671,21z" target="_blank" rel="noopener">Lihat lokasi di Google Maps ↗</a>`;
+  $('warn').innerHTML = `<b>Tapak & yang perlu dicek di lapangan:</b> ${LT[LOT].warn} <a href="https://www.google.com/maps/@-6.218536,106.721671,21z" target="_blank" rel="noopener">Lihat lokasi di Google Maps ↗</a>`;
   // denah
   $('dn-name').textContent = `${nm}`;
   denahReset(d.id);
@@ -508,7 +536,7 @@ function renderBudget(d, sp, total, R, ok) {
   $('mtx').innerHTML = `<thead><tr><th>Desain</th>${['standar', 'ekonomis', 'hemat'].map(s => `<th class="num">${SPN[s]}</th>`).join('')}</tr></thead><tbody>` +
     DS.designs.map(x => `<tr><td><b>${esc(x.name.split(' ·')[0])}</b><br><span class="mut" style="font-size:12.5px">± ${x.area} m²</span></td>${['standar', 'ekonomis', 'hemat'].map(s => { const c = costOf(x, s, SEL), f = c <= bud, RR = f ? null : reach(scaled(x, s, SEL), bud);
       const cur = x.id === SEL.d && s === SEL.sp; return `<td class="num"${cur ? ' style="background:var(--gs);font-weight:700"' : ''}>${jt(c)}<br><span style="font-size:12.5px;color:${f ? 'var(--g)' : 'var(--mut)'}">${f ? '✓ selesai' : 'tahap ' + RR.done}</span></td>`; }).join('')}</tr>`).join('') + '</tbody>';
-  const msg = `Halo, saya merencanakan membangun rumah satu lantai di Joglo, Kembangan, Jakarta Barat (lahan 11×10 m, muka 10 m ke gang di barat): ${d.name} ± ${d.area} m², spesifikasi ${SPN[sp].toLowerCase()}. Estimasi RAB saya ${jt(total)} dengan budget ${jt(bud)}. Boleh minta penawaran/konfirmasi harga? Detail denah, 3D dan RAB: ${SITE}`;
+  const msg = `Halo, saya merencanakan membangun rumah satu lantai di Joglo, Kembangan, Jakarta Barat (${LT[LOT].wa}): ${d.name} ± ${d.area} m², spesifikasi ${SPN[sp].toLowerCase()}. Estimasi RAB saya ${jt(total)} dengan budget ${jt(bud)}. Boleh minta penawaran/konfirmasi harga? Detail denah, 3D dan RAB: ${SITE}`;
   const tags = [sp].concat(SEL.swa ? ['swa'] : []);
   const list = [...KONTAK].map((c, i) => ({ c, i })).sort((a, b) => (tags.some(t => b.c.for.includes(t)) - tags.some(t => a.c.for.includes(t))) || a.i - b.i).map(x => x.c);
   $('kintro').innerHTML = `Toko dan jasa di sekitar Joglo/Kembangan didahulukan, lalu diurutkan yang paling cocok untuk <b>${esc(nm)} · ${SPN[sp]}${SEL.swa ? ' · swakelola' : ''}</b>. Tombol WhatsApp dan email sudah berisi ringkasan desain & RAB Anda, tinggal kirim.`;
@@ -557,7 +585,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelecto
     SRC = { 'A-01': { sketsa: `img/A-01_Denah_${id}.png`, warna: `img/A-01_Denah_Berwarna_${id}.jpg` } };
     $('sheet').innerHTML = Object.keys(SRC).map(k => `<option value="${k}">${{ 'A-01': 'A-01 Denah lantai', 'A-02': 'A-02 Tampak depan & pagar', 'A-03': 'A-03 Potongan A–A' }[k]}</option>`).join('');
     $('diagW').style.display = 'none';
-    $('dn-note').textContent = 'Lahan 11 × 10 m: muka rumah 10 m menghadap gang di barat, kedalaman 11 m. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.';
+    $('dn-note').textContent = LT[LOT].note;
     sheet = 'A-01'; mode = 'warna'; cur = ''; pick(); };
   $('mode').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; if (mode === 'warna') { sheet = 'A-01'; $('sheet').value = 'A-01'; } pick(); };
   $('sheet').onchange = e => { sheet = e.target.value; if (!SRC[sheet][mode]) mode = 'sketsa'; pick(); };
@@ -581,9 +609,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelecto
 
 // ---------- INIT ----------
 (async () => {
-  DS = await (await fetch('data/designs.json')).json();
+  DS = await (await fetch('data/designs.json')).json(); ALL = DS.designs.slice(); setLot('520');
   let saved = null; try { saved = JSON.parse(localStorage.getItem('dh_sel') || 'null'); } catch (e) {}
-  if (saved && saved.d && D_(saved.d)) { $('bud').value = saved.b; $('budR').value = saved.b; $('swa').checked = saved.swa; $('cad').checked = saved.cad; choose(saved); }
+  if (saved && saved.d && D_(saved.d)) { setLot(D_(saved.d).lot || '1110'); $('bud').value = saved.b; $('budR').value = saved.b; $('swa').checked = saved.swa; $('cad').checked = saved.cad; choose(saved); }
   else { gcalc(); }
 })();
 }

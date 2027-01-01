@@ -13,7 +13,1115 @@
    "desc": "Keramik 40×40, plafon hanya ruang utama, kusen aluminium, finishing bertahap"
   }
  },
+ "lots": {
+  "520": "5 × 20 m",
+  "1110": "11 × 10 m"
+ },
  "designs": [
+  {
+   "id": "l60",
+   "name": "Tipe 65 · desain penuh",
+   "area": 65,
+   "kt": "2 KT + foyer keluarga, WC tamu, parkir 2 motor",
+   "desc": "Tamu & keluarga terpisah lewat dua pintu; taman dalam di tengah; lorong timur sampai pintu belakang.",
+   "rab": {
+    "standar": {
+     "total": 636739155,
+     "bangun": 473321030,
+     "furn": 71109400,
+     "minggu": 21,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       24362400,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       50100200,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       122418130,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       38930600,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       60525400,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       52749500,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       86834300,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       31783300,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       5617200,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       71109400,
+       1
+      ]
+     ]
+    },
+    "ekonomis": {
+     "total": 504841217,
+     "bangun": 389724930,
+     "furn": 40878000,
+     "minggu": 21,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       24362400,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       48588200,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       115538330,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       33590000,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       43584400,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       35284600,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       66995200,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       18412400,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       3369400,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       40878000,
+       1
+      ]
+     ]
+    },
+    "hemat": {
+     "total": 368234475,
+     "bangun": 289657140,
+     "furn": 24035500,
+     "minggu": 21,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       18333000,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       42586800,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       95023740,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       25320200,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       27232800,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       24236000,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       45530300,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       9035900,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       2358400,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       24035500,
+       1
+      ]
+     ]
+    }
+   },
+   "rooms": [
+    {
+     "name": "HALAMAN DEPAN",
+     "area": 6.34,
+     "zone": "luar",
+     "akses": "Publik – dari gang, parkir 2 motor"
+    },
+    {
+     "name": "TERAS",
+     "area": 4.35,
+     "zone": "publik",
+     "akses": "Publik – pintu tamu P1 & pintu keluarga P2"
+    },
+    {
+     "name": "R. TAMU",
+     "area": 7.66,
+     "zone": "publik",
+     "akses": "Tamu – dari teras P1"
+    },
+    {
+     "name": "WC TAMU",
+     "area": 1.56,
+     "zone": "publik",
+     "akses": "Tamu – dari ruang tamu"
+    },
+    {
+     "name": "FOYER",
+     "area": 9.66,
+     "zone": "semi",
+     "akses": "Keluarga – dari teras P2; P3 terkunci ke ruang tamu"
+    },
+    {
+     "name": "KT. UTAMA",
+     "area": 9.96,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "TAMAN DALAM",
+     "area": 6.92,
+     "zone": "taman",
+     "akses": "Keluarga – pintu geser dari lorong & R. keluarga"
+    },
+    {
+     "name": "R. KELUARGA + MAKAN + DAPUR",
+     "area": 14.51,
+     "zone": "semi",
+     "akses": "Keluarga – pusat rumah, menghadap taman dalam"
+    },
+    {
+     "name": "KT. ANAK",
+     "area": 8.27,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "KM",
+     "area": 1.82,
+     "zone": "servis",
+     "akses": "Keluarga – dari lorong servis"
+    },
+    {
+     "name": "LORONG",
+     "area": 4.73,
+     "zone": "semi",
+     "akses": "Keluarga – ke KT, KM & pintu belakang"
+    },
+    {
+     "name": "TAMAN BELAKANG & JEMUR",
+     "area": 8.01,
+     "zone": "servis",
+     "akses": "Keluarga – jemur, tandon, tanaman"
+    }
+   ],
+   "lot": "520"
+  },
+  {
+   "id": "l45",
+   "name": "Tipe 52 · taman dalam",
+   "area": 52,
+   "kt": "2 KT, ruang depan serbaguna, taman dalam, parkir 2 motor",
+   "desc": "Ruang depan gabung tamu-keluarga-dapur; taman dalam di antara dua kamar; taman belakang luas untuk jemur.",
+   "rab": {
+    "standar": {
+     "total": 530826577,
+     "bangun": 392824930,
+     "furn": 61175600,
+     "minggu": 19,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       22043400,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       39842400,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       98174330,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       33163600,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       45115200,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       41120600,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       73144700,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       34066900,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       6153800,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       61175600,
+       1
+      ]
+     ]
+    },
+    "ekonomis": {
+     "total": 419004045,
+     "bangun": 321970530,
+     "furn": 35526200,
+     "minggu": 19,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       22043400,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       38639800,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       92673030,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       28611400,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       32490200,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       27585200,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       56355800,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       19879600,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       3692100,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       35526200,
+       1
+      ]
+     ]
+    },
+    "hemat": {
+     "total": 304385647,
+     "bangun": 238344760,
+     "furn": 21035300,
+     "minggu": 19,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       16586000,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       33867300,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       76241860,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       21568000,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       20297900,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       18885400,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       38266300,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       10047900,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       2584100,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       21035300,
+       1
+      ]
+     ]
+    }
+   },
+   "rooms": [
+    {
+     "name": "HALAMAN DEPAN",
+     "area": 6.34,
+     "zone": "luar",
+     "akses": "Publik – dari gang, parkir 2 motor"
+    },
+    {
+     "name": "TERAS",
+     "area": 4.35,
+     "zone": "publik",
+     "akses": "Publik – pintu utama P1"
+    },
+    {
+     "name": "R. TAMU/KELUARGA + DAPUR",
+     "area": 16.3,
+     "zone": "publik",
+     "akses": "Semua – ruang depan serbaguna"
+    },
+    {
+     "name": "KT. UTAMA",
+     "area": 9.62,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "LORONG",
+     "area": 5.99,
+     "zone": "semi",
+     "akses": "Keluarga – menghadap taman dalam"
+    },
+    {
+     "name": "TAMAN DALAM",
+     "area": 6.58,
+     "zone": "taman",
+     "akses": "Keluarga – pintu geser dari lorong"
+    },
+    {
+     "name": "KT. ANAK",
+     "area": 8.27,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "KM",
+     "area": 1.82,
+     "zone": "servis",
+     "akses": "Keluarga – dari lorong servis"
+    },
+    {
+     "name": "LORONG",
+     "area": 4.73,
+     "zone": "semi",
+     "akses": "Keluarga – ke KT, KM & pintu belakang"
+    },
+    {
+     "name": "TAMAN BELAKANG & JEMUR",
+     "area": 21.17,
+     "zone": "servis",
+     "akses": "Keluarga – taman, jemur, tandon"
+    }
+   ],
+   "lot": "520"
+  },
+  {
+   "id": "l36",
+   "name": "Tipe 46 · ringkas",
+   "area": 46,
+   "kt": "2 KT, ruang depan serbaguna, taman belakang, parkir 2 motor",
+   "desc": "Tanpa taman dalam: rumah ringkas 2 kamar; taman belakang + jemur menyatu, sisa lahan untuk tumbuh.",
+   "rab": {
+    "standar": {
+     "total": 475985512,
+     "bangun": 347766400,
+     "furn": 59655600,
+     "minggu": 18,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       20508000,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       33084000,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       78189300,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       31228100,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       32120600,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       37498100,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       68141000,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       40914500,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       6082800,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       59655600,
+       1
+      ]
+     ]
+    },
+    "ekonomis": {
+     "total": 369109734,
+     "bangun": 280442300,
+     "furn": 34716200,
+     "minggu": 18,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       20508000,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       32085800,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       73650100,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       26940500,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       23132600,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       25238400,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       52334400,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       22903400,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       3649100,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       34716200,
+       1
+      ]
+     ]
+    },
+    "hemat": {
+     "total": 265000581,
+     "bangun": 205346060,
+     "furn": 20629300,
+     "minggu": 18,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       15430500,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       28122000,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       60374760,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       20308700,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       14451700,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       17198200,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       35412600,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       11493500,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       2554100,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       20629300,
+       1
+      ]
+     ]
+    }
+   },
+   "rooms": [
+    {
+     "name": "HALAMAN DEPAN",
+     "area": 6.34,
+     "zone": "luar",
+     "akses": "Publik – dari gang, parkir 2 motor"
+    },
+    {
+     "name": "TERAS",
+     "area": 4.35,
+     "zone": "publik",
+     "akses": "Publik – pintu utama P1"
+    },
+    {
+     "name": "R. TAMU/KELUARGA + DAPUR",
+     "area": 14.42,
+     "zone": "publik",
+     "akses": "Semua – ruang depan serbaguna"
+    },
+    {
+     "name": "KT. UTAMA",
+     "area": 8.94,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "LORONG",
+     "area": 3.29,
+     "zone": "semi",
+     "akses": "Keluarga – ke kamar & belakang"
+    },
+    {
+     "name": "KT. ANAK",
+     "area": 8.27,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "KM",
+     "area": 1.82,
+     "zone": "servis",
+     "akses": "Keluarga – dari lorong servis"
+    },
+    {
+     "name": "LORONG",
+     "area": 4.73,
+     "zone": "semi",
+     "akses": "Keluarga – ke KT, KM & pintu belakang"
+    },
+    {
+     "name": "TAMAN BELAKANG",
+     "area": 16.71,
+     "zone": "taman",
+     "akses": "Keluarga – dari pintu belakang"
+    },
+    {
+     "name": "AREA JEMUR & LAHAN TUMBUH",
+     "area": 17.16,
+     "zone": "servis",
+     "akses": "Keluarga – jemur, tandon, cadangan ruang"
+    }
+   ],
+   "lot": "520"
+  },
+  {
+   "id": "l27",
+   "name": "Tipe 33 · tumbuh",
+   "area": 33,
+   "kt": "1 KT, ruang serbaguna, taman belakang, parkir 2 motor",
+   "desc": "Rumah inti 1 kamar yang bisa tumbuh ke belakang; taman + jemur menyatu di belakang.",
+   "rab": {
+    "standar": {
+     "total": 385154125,
+     "bangun": 284162360,
+     "furn": 45311400,
+     "minggu": 15,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       17185000,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       25385000,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       57977360,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       25856100,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       27234400,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       28398500,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       54575100,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       41620100,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       5930800,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       45311400,
+       1
+      ]
+     ]
+    },
+    "ekonomis": {
+     "total": 295800567,
+     "bangun": 226016260,
+     "furn": 26455800,
+     "minggu": 15,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       17185000,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       24619300,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       54654860,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       22302900,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       19614400,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       19106700,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       41630600,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       23344400,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       3558100,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       26455800,
+       1
+      ]
+     ]
+    },
+    "hemat": {
+     "total": 210582235,
+     "bangun": 163670860,
+     "furn": 15864200,
+     "minggu": 15,
+     "stages": [
+      [
+       1,
+       "Persiapan lahan",
+       12932500,
+       0
+      ],
+      [
+       2,
+       "Galian & pondasi",
+       21578100,
+       0
+      ],
+      [
+       3,
+       "Struktur & dinding",
+       44861060,
+       0
+      ],
+      [
+       4,
+       "Rangka atap & genteng",
+       16813500,
+       0
+      ],
+      [
+       5,
+       "Kusen, pintu & jendela",
+       12253800,
+       0
+      ],
+      [
+       6,
+       "Plafon & lantai",
+       13033600,
+       0
+      ],
+      [
+       7,
+       "Instalasi & pengecatan",
+       27924900,
+       0
+      ],
+      [
+       8,
+       "Pagar, halaman & taman",
+       11783300,
+       0
+      ],
+      [
+       9,
+       "Dapur & serah terima",
+       2490100,
+       0
+      ],
+      [
+       10,
+       "Perabot & pindahan",
+       15864200,
+       1
+      ]
+     ]
+    }
+   },
+   "rooms": [
+    {
+     "name": "HALAMAN DEPAN",
+     "area": 6.34,
+     "zone": "luar",
+     "akses": "Publik – dari gang, parkir 2 motor"
+    },
+    {
+     "name": "TERAS",
+     "area": 4.35,
+     "zone": "publik",
+     "akses": "Publik – pintu utama P1"
+    },
+    {
+     "name": "R. SERBAGUNA + DAPUR",
+     "area": 14.89,
+     "zone": "publik",
+     "akses": "Semua – tamu, keluarga, makan, masak"
+    },
+    {
+     "name": "KT. UTAMA",
+     "area": 8.27,
+     "zone": "privat",
+     "akses": "Privat – dari lorong"
+    },
+    {
+     "name": "KM",
+     "area": 1.82,
+     "zone": "servis",
+     "akses": "Keluarga – dari lorong servis"
+    },
+    {
+     "name": "LORONG",
+     "area": 4.73,
+     "zone": "semi",
+     "akses": "Keluarga – ke KT, KM & pintu belakang"
+    },
+    {
+     "name": "TAMAN BELAKANG",
+     "area": 16.71,
+     "zone": "taman",
+     "akses": "Keluarga – dari pintu belakang"
+    },
+    {
+     "name": "JEMUR & LAHAN TUMBUH",
+     "area": 29.84,
+     "zone": "servis",
+     "akses": "Keluarga – jemur, cadangan tambah kamar"
+    }
+   ],
+   "lot": "520"
+  },
   {
    "id": "t60",
    "name": "Tipe 54 · desain penuh",
@@ -305,7 +1413,8 @@
      "zone": "servis",
      "akses": "Keluarga – jemur, tandon, resapan"
     }
-   ]
+   ],
+   "lot": "1110"
   },
   {
    "id": "t45",
@@ -586,7 +1695,8 @@
      "zone": "servis",
      "akses": "Keluarga – jemur, tandon"
     }
-   ]
+   ],
+   "lot": "1110"
   },
   {
    "id": "t36",
@@ -855,7 +1965,8 @@
      "zone": "servis",
      "akses": "Keluarga – dari dapur"
     }
-   ]
+   ],
+   "lot": "1110"
   },
   {
    "id": "t27",
@@ -1124,7 +2235,8 @@
      "zone": "servis",
      "akses": "Keluarga – dari dapur"
     }
-   ]
+   ],
+   "lot": "1110"
   }
  ]
 }

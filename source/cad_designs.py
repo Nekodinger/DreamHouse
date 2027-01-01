@@ -19,6 +19,7 @@ def use(d):
 
 def A01(d):
     use(d); st = d["site"]; th = 190; LW, LD = st["lot"]
+    C.NORTH_DEG = st.get("north_deg", 90); C.PROJ_LOT = st.get("lot_txt", "11 × 10 m")
     doc = new_doc(170); msp = doc.modelspace()
     RX = LW + 2600
     FX, FY = -3300, -4300
@@ -77,11 +78,13 @@ def A01(d):
         msp.add_lwpolyline([(x, -350), (x, 1300)], dxfattribs={"layer": "A-ANNO", "color": 1})
         hh = msp.add_hatch(color=1, dxfattribs={"layer": "A-ANNO"}); hh.paths.add_polyline_path([(x - 90, 1150), (x + 90, 1150), (x, 1380)], is_closed=True)
     text(msp, "masuk (pintu pagar geser)", (gate["s"] + gate["e"]) / 2, -420, 100, layer="A-ANNO", color=1, align=TA.TOP_CENTER)
-    text(msp, "GANG AKSES — SISI DEPAN 10 m MENGHADAP BARAT", LW / 2, -2300, 170, bold=True)
+    text(msp, st.get("front_txt", "GANG AKSES — SISI DEPAN 10 m MENGHADAP BARAT"), LW / 2, -2300, 170, bold=True)
+    if st.get("gang_txt"):
+        text(msp, "GANG AKSES 1 m (SISI BARAT)", -2300, LD / 2, 150, bold=True, rot=90)
     text(msp, f"PAGAR DEPAN h 1,80 m  –  pintu geser {(gate['e'] - gate['s']) / 1000:.2f} m".replace(".", ","), LW / 2, -2650, 110)
     text(msp, "PAGAR BELAKANG h 2,20 m", LW / 2, LD + 350, 110)
     text(msp, "DENAH LANTAI", RX, LD + 7900, 600, bold=True, align=TA.MIDDLE_LEFT)
-    text(msp, f"{d['name']} · lahan 11 × 10 m · skala 1:100", RX, LD + 7150, 200, align=TA.MIDDLE_LEFT)
+    text(msp, f"{d['name']} · lahan {st.get('lot_txt', '11 × 10 m')} · skala 1:100", RX, LD + 7150, 200, align=TA.MIDDLE_LEFT)
     text(msp, d["desc"][:95], RX, LD + 6750, 150, align=TA.MIDDLE_LEFT)
     north_arrow(msp, 1200, LD + 2600, 550)
     ty = LD + 6000; cols = [RX, RX + 3900, RX + 5300, RX + 6500, RX + 9300]
@@ -97,7 +100,7 @@ def A01(d):
         for i, v in enumerate(vals):
             text(msp, v, cols[i] + 80, yy - rh / 2, 120, align=TA.MIDDLE_LEFT)
     yy = ty - rh * (n + 1); msp.add_line((RX, yy), (cols[-1], yy), dxfattribs={"layer": "A-TTLB"})
-    text(msp, f"Lahan 110,00 · bangunan ± {d['area']:.0f} m² · bersih {d['area_net']:.1f} m²".replace(".", ",", 1), RX + 80, yy - rh / 2, 120, bold=True, align=TA.MIDDLE_LEFT)
+    text(msp, f"Lahan {LW * LD / 1e6:.2f} · bangunan ± {d['area']:.0f} m² · bersih {d['area_net']:.1f} m²".replace(".", ",", 1), RX + 80, yy - rh / 2, 120, bold=True, align=TA.MIDDLE_LEFT)
     for c in cols[1:-1]:
         msp.add_line((c, ty), (c, ty - rh * (n + 1)), dxfattribs={"layer": "A-TTLB"})
     ly = yy - rh - 700
@@ -122,5 +125,5 @@ def A01(d):
 
 
 if __name__ == "__main__":
-    for k in (sys.argv[1:] or ["t45", "t36", "t27"]):
+    for k in (sys.argv[1:] or list(DESIGNS)):
         A01(DESIGNS[k]); print("A01", k)

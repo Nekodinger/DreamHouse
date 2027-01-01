@@ -3,6 +3,7 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1540, 2940   # ditimpa per desain sesuai ukuran lahan
 import json as _j
+SUB = {k: 'Lahan 5 × 20 m (muka 5 m ke selatan) · full furnished · tampak atas tanpa atap · gang 1 m di kiri (barat) · utara ke atas' for k in ('l60', 'l45', 'l36', 'l27')}
 def dims(d):
     LW, LD = _j.load(open(f'/home/claude/dh/data/house_{d}.json'))['site'].get('lot', [7000, 14000])
     return 1540, round(1540 * (LD + 700) / (LW + 700) / 2) * 2, LW, LD
@@ -37,7 +38,7 @@ def label(d):
         dr.text((X, Y - 14), t1, font=fb, fill='white', anchor='mm'); dr.text((X, Y + 18), t2, font=fr, fill=(232, 195, 158), anchor='mm')
     bar = Image.new('RGB', (W, 120), (250, 248, 244)); bd = ImageDraw.Draw(bar)
     bd.text((30, 36), f"DENAH BERWARNA · {D['name']}", font=ImageFont.truetype(FB, 36), fill=(23, 23, 23), anchor='lm')
-    bd.text((30, 84), 'Lahan 11 × 10 m (muka 10 m) · full furnished · tampak atas tanpa atap · sisi gang/jalan di bawah (barat) · utara ke kiri', font=ImageFont.truetype(FR, 24), fill=(95, 91, 85), anchor='lm')
+    bd.text((30, 84), SUB.get(d, 'Lahan 11 × 10 m (muka 10 m) · full furnished · tampak atas tanpa atap · sisi gang/jalan di bawah (barat) · utara ke kiri'), font=ImageFont.truetype(FR, 24), fill=(95, 91, 85), anchor='lm')
     out = Image.new('RGB', (W, H + 120), 'white'); out.paste(bar, (0, 0)); out.paste(im, (0, 120))
     out.save(f'/home/claude/dh/img/A-01_Denah_Berwarna_{d}.jpg', quality=86)
 async def main():
