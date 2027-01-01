@@ -14,9 +14,3 @@ Situs statis tanpa build. Jalankan server lokal di folder ini, misalnya `python3
 
 ## Catatan
 Semua gambar dan angka berstatus pra-rancangan (bukan gambar kerja). Harga satuan adalah perkiraan borongan Jakarta Selatan awal 2027; cek ulang dengan penawaran kontraktor, kondisi tapak, dan aturan PBG setempat.
-
-## Struktur
-- `index.html` — web app (tab Ringkasan, Denah, 3D, RAB, Timelapse, Unduh)
-- `3d.html`, `timelapse.html` — halaman 3D (three.js r160, modul di `vendor/`)
-- `img/`, `downloads/`, `data/rab.json` — gambar HD, file unduhan, data RAB
-- `source/` — skrip Python/HTML pembangkit (geometri, DXF, diagram, RAB, template 3D)
