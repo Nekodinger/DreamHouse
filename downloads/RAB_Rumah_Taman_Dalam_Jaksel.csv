@@ -1,0 +1,91 @@
+﻿Kode;Pekerjaan;Volume;Satuan;Harga satuan (Rp);Jumlah (Rp)
+A;PEKERJAAN PERSIAPAN;;;;17750000
+A.1;Pembersihan lahan & pengukuran/pematokan;98;m²;25000;2450000
+A.2;Bouwplank (papan patok);38;m';75000;2850000
+A.3;Gudang material & direksi keet sementara;1;ls;3000000;3000000
+A.4;Pagar seng proyek sisi jalan;7;m';350000;2450000
+A.5;Air & listrik kerja ± 5 bulan;1;ls;3000000;3000000
+A.6;Mobilisasi, angkut material gang & buang puing;1;ls;4000000;4000000
+B;PEKERJAAN TANAH & PONDASI;;;;43538000
+B.1;Galian tanah pondasi 60×80 cm;31,2;m³;125000;3900000
+B.2;Urugan pasir bawah pondasi t = 5 cm;1,9;m³;480000;912000
+B.3;Aanstamping batu kosong t = 15 cm;5,8;m³;700000;4060000
+B.4;Pondasi batu kali 1:4 (30/50 × 60);15,6;m³;1250000;19500000
+B.5;Pondasi footplat 60×60 di titik kolom utama;8;titik;1100000;8800000
+B.6;Urugan tanah kembali & pemadatan;10,4;m³;90000;936000
+B.7;Urugan tanah merah peninggian lantai t = 30 cm;18,1;m³;300000;5430000
+C;STRUKTUR BETON BERTULANG (K-225);;;;38700000
+C.1;Sloof 15/20;1,95;m³;5000000;9750000
+C.2;Kolom utama 15/15 (8 titik);0,63;m³;5500000;3465000
+C.3;Kolom praktis 13/13;1,3;m³;5200000;6760000
+C.4;Ring balok 15/20;1,95;m³;5200000;10140000
+C.5;Plat dak ruang keluarga t = 10 cm;6,7;m²;950000;6365000
+C.6;Waterproofing dak;11,1;m²;200000;2220000
+D;DINDING;;;;67564200
+D.1;Pasangan bata ringan 10 cm;204,0;m²;150000;30600000
+D.2;Plesteran + acian dua muka;408,1;m²;82000;33464200
+D.3;Sudut, tali air & meja beton jendela;1;ls;3500000;3500000
+E;ATAP;;;;40504000
+E.1;Rangka atap baja ringan + reng;71,2;m²;175000;12460000
+E.2;Genteng metal pasir + nok;71,2;m²;135000;9612000
+E.3;Insulasi aluminium foil + glasswool;71,2;m²;80000;5696000
+E.4;Lisplang GRC + finishing;26,8;m';120000;3216000
+E.5;Talang & pipa air hujan;1;ls;3800000;3800000
+E.6;Skylight kaca tempered/laminated + rangka;4,4;m²;1300000;5720000
+H;KUSEN, PINTU & JENDELA;;;;52580000
+H.1;P1 pintu utama 2 daun kayu engineered + kusen;1;unit;6500000;6500000
+H.2;P2 pintu keluarga kayu;1;unit;3500000;3500000
+H.3;P3/P4 pintu HDF + kusen aluminium;3;unit;2400000;7200000
+H.4;P5 pintu KM/WC PVC/aluminium;2;unit;1500000;3000000
+H.5;P6 pintu servis aluminium + kaca;1;unit;2700000;2700000
+H.6;PG pintu geser kaca 2 daun 270×240 ke taman;1;unit;8500000;8500000
+H.7;Jendela aluminium + kaca 5 mm;12,4;m²;1200000;14880000
+H.8;Kunci, engsel, handle, grendel;1;ls;3500000;3500000
+H.9;Kisi kayu depan KT. Anak;1;ls;2800000;2800000
+F;PLAFON;;;;13002500
+F.1;Plafon gypsum 9 mm rangka hollow;55,3;m²;175000;9677500
+F.2;List profil gypsum;95;m';35000;3325000
+G;LANTAI & DINDING KERAMIK;;;;33699000
+G.1;Lantai kerja / rabat beton t = 7 cm;60,3;m²;125000;7537500
+G.2;Granit 60×60 unpolished;56,3;m²;285000;16045500
+G.3;Keramik teras anti-slip;6,2;m²;230000;1426000
+G.4;Keramik lantai KM & WC tamu;3,5;m²;240000;840000
+G.5;Keramik dinding KM & WC h 1,6 m;17;m²;250000;4250000
+G.6;Plint granit;80;m';45000;3600000
+I;SANITASI & PLUMBING;;;;39600000
+I.1;Kloset duduk + shower spray;2;unit;3000000;6000000
+I.2;Wastafel + kran + sifon;2;unit;1300000;2600000
+I.3;Shower set, floor drain & aksesoris KM;1;ls;2200000;2200000
+I.4;Sink dapur + kran;1;unit;2200000;2200000
+I.5;Instalasi air bersih pipa PPR;1;ls;5000000;5000000
+I.6;"Instalasi air kotor & bekas PVC 3–4""";1;ls;6000000;6000000
+I.7;Septic tank biotech 1,2 m³ terpasang;1;unit;6000000;6000000
+I.8;Sumur resapan Ø 80 buis beton;2;unit;2700000;5400000
+I.9;Tandon 550 L + dudukan + pompa;1;ls;4200000;4200000
+J;INSTALASI LISTRIK;;;;18580000
+J.1;Titik lampu, saklar & stop kontak;28;titik;380000;10640000
+J.2;Panel MCB 6 grup + grounding;1;ls;2800000;2800000
+J.3;Lampu downlight LED;18;unit;130000;2340000
+J.4;Pasang baru PLN 2.200 VA (perkiraan);1;ls;2800000;2800000
+K;PENGECATAN;;;;20945600
+K.1;Cat dinding interior (dasar + 2 lapis);265,2;m²;40000;10608000
+K.2;Cat eksterior weathershield;142,8;m²;60000;8568000
+K.3;Cat plafon;55,3;m²;32000;1769600
+L;PAGAR & HALAMAN;;;;28980000
+L.1;Pagar depan h 1,8 m (pondasi, pilar, kisi komposit, pintu geser);6,7;m';2400000;16080000
+L.2;Pagar belakang bata plester h 2,2 m + roster;6,7;m';1400000;9380000
+L.3;Paving halaman depan & rabat halaman servis;17,6;m²;200000;3520000
+M;TAMAN DALAM;;;;13100000
+M.1;Tanah taman, rumput, pohon & tanaman;1;ls;4800000;4800000
+M.2;Kolam kecil + pompa sirkulasi;1;ls;3800000;3800000
+M.3;Vertical garden + irigasi tetes;1;ls;3200000;3200000
+M.4;Koral & batu pijak;1;ls;1300000;1300000
+N;DAPUR & PENYELESAIAN;;;;12420000
+N.1;Meja dapur beton + top granit + kabinet bawah;3,4;m';2300000;7820000
+N.2;Meja bar / makan;1,4;m';2000000;2800000
+N.3;Pembersihan akhir & serah terima;1;ls;1800000;1800000
+
+;Subtotal fisik;;;;440963300
+;Manajemen proyek & keuntungan kontraktor 8%;;;;35277064
+;Cadangan tak terduga 10%;;;;44096330
+;TOTAL;;;;520336694

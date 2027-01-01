@@ -1,0 +1,739 @@
+{
+ "lokasi": "Jakarta Selatan",
+ "basis": "Perkiraan harga awal 2027 (material + upah), spesifikasi standar",
+ "qty": {
+  "L": 65.0,
+  "wall_area": 204.0,
+  "roof_area": 71.2,
+  "floor_in": 60.3,
+  "ceil_area": 55.3,
+  "win_area": 12.37,
+  "open_area": 34.5
+ },
+ "sections": [
+  {
+   "code": "A",
+   "name": "Pekerjaan persiapan",
+   "stage": 1,
+   "items": [
+    {
+     "u": "Pembersihan lahan & pengukuran/pematokan",
+     "v": 98,
+     "s": "m²",
+     "h": 25000,
+     "t": 2450000
+    },
+    {
+     "u": "Bouwplank (papan patok)",
+     "v": 38,
+     "s": "m'",
+     "h": 75000,
+     "t": 2850000
+    },
+    {
+     "u": "Gudang material & direksi keet sementara",
+     "v": 1,
+     "s": "ls",
+     "h": 3000000,
+     "t": 3000000
+    },
+    {
+     "u": "Pagar seng proyek sisi jalan",
+     "v": 7,
+     "s": "m'",
+     "h": 350000,
+     "t": 2450000
+    },
+    {
+     "u": "Air & listrik kerja ± 5 bulan",
+     "v": 1,
+     "s": "ls",
+     "h": 3000000,
+     "t": 3000000
+    },
+    {
+     "u": "Mobilisasi, angkut material gang & buang puing",
+     "v": 1,
+     "s": "ls",
+     "h": 4000000,
+     "t": 4000000
+    }
+   ],
+   "total": 17750000
+  },
+  {
+   "code": "B",
+   "name": "Pekerjaan tanah & pondasi",
+   "stage": 2,
+   "items": [
+    {
+     "u": "Galian tanah pondasi 60×80 cm",
+     "v": 31.2,
+     "s": "m³",
+     "h": 125000,
+     "t": 3900000
+    },
+    {
+     "u": "Urugan pasir bawah pondasi t = 5 cm",
+     "v": 1.9,
+     "s": "m³",
+     "h": 480000,
+     "t": 912000
+    },
+    {
+     "u": "Aanstamping batu kosong t = 15 cm",
+     "v": 5.8,
+     "s": "m³",
+     "h": 700000,
+     "t": 4060000
+    },
+    {
+     "u": "Pondasi batu kali 1:4 (30/50 × 60)",
+     "v": 15.6,
+     "s": "m³",
+     "h": 1250000,
+     "t": 19500000
+    },
+    {
+     "u": "Pondasi footplat 60×60 di titik kolom utama",
+     "v": 8,
+     "s": "titik",
+     "h": 1100000,
+     "t": 8800000
+    },
+    {
+     "u": "Urugan tanah kembali & pemadatan",
+     "v": 10.4,
+     "s": "m³",
+     "h": 90000,
+     "t": 936000
+    },
+    {
+     "u": "Urugan tanah merah peninggian lantai t = 30 cm",
+     "v": 18.1,
+     "s": "m³",
+     "h": 300000,
+     "t": 5430000
+    }
+   ],
+   "total": 43538000
+  },
+  {
+   "code": "C",
+   "name": "Struktur beton bertulang (K-225)",
+   "stage": 3,
+   "items": [
+    {
+     "u": "Sloof 15/20",
+     "v": 1.95,
+     "s": "m³",
+     "h": 5000000,
+     "t": 9750000
+    },
+    {
+     "u": "Kolom utama 15/15 (8 titik)",
+     "v": 0.63,
+     "s": "m³",
+     "h": 5500000,
+     "t": 3465000
+    },
+    {
+     "u": "Kolom praktis 13/13",
+     "v": 1.3,
+     "s": "m³",
+     "h": 5200000,
+     "t": 6760000
+    },
+    {
+     "u": "Ring balok 15/20",
+     "v": 1.95,
+     "s": "m³",
+     "h": 5200000,
+     "t": 10140000
+    },
+    {
+     "u": "Plat dak ruang keluarga t = 10 cm",
+     "v": 6.7,
+     "s": "m²",
+     "h": 950000,
+     "t": 6365000
+    },
+    {
+     "u": "Waterproofing dak",
+     "v": 11.1,
+     "s": "m²",
+     "h": 200000,
+     "t": 2220000
+    }
+   ],
+   "total": 38700000
+  },
+  {
+   "code": "D",
+   "name": "Dinding",
+   "stage": 3,
+   "items": [
+    {
+     "u": "Pasangan bata ringan 10 cm",
+     "v": 204.0,
+     "s": "m²",
+     "h": 150000,
+     "t": 30600000
+    },
+    {
+     "u": "Plesteran + acian dua muka",
+     "v": 408.1,
+     "s": "m²",
+     "h": 82000,
+     "t": 33464200
+    },
+    {
+     "u": "Sudut, tali air & meja beton jendela",
+     "v": 1,
+     "s": "ls",
+     "h": 3500000,
+     "t": 3500000
+    }
+   ],
+   "total": 67564200
+  },
+  {
+   "code": "E",
+   "name": "Atap",
+   "stage": 4,
+   "items": [
+    {
+     "u": "Rangka atap baja ringan + reng",
+     "v": 71.2,
+     "s": "m²",
+     "h": 175000,
+     "t": 12460000
+    },
+    {
+     "u": "Genteng metal pasir + nok",
+     "v": 71.2,
+     "s": "m²",
+     "h": 135000,
+     "t": 9612000
+    },
+    {
+     "u": "Insulasi aluminium foil + glasswool",
+     "v": 71.2,
+     "s": "m²",
+     "h": 80000,
+     "t": 5696000
+    },
+    {
+     "u": "Lisplang GRC + finishing",
+     "v": 26.8,
+     "s": "m'",
+     "h": 120000,
+     "t": 3216000
+    },
+    {
+     "u": "Talang & pipa air hujan",
+     "v": 1,
+     "s": "ls",
+     "h": 3800000,
+     "t": 3800000
+    },
+    {
+     "u": "Skylight kaca tempered/laminated + rangka",
+     "v": 4.4,
+     "s": "m²",
+     "h": 1300000,
+     "t": 5720000
+    }
+   ],
+   "total": 40504000
+  },
+  {
+   "code": "H",
+   "name": "Kusen, pintu & jendela",
+   "stage": 5,
+   "items": [
+    {
+     "u": "P1 pintu utama 2 daun kayu engineered + kusen",
+     "v": 1,
+     "s": "unit",
+     "h": 6500000,
+     "t": 6500000
+    },
+    {
+     "u": "P2 pintu keluarga kayu",
+     "v": 1,
+     "s": "unit",
+     "h": 3500000,
+     "t": 3500000
+    },
+    {
+     "u": "P3/P4 pintu HDF + kusen aluminium",
+     "v": 3,
+     "s": "unit",
+     "h": 2400000,
+     "t": 7200000
+    },
+    {
+     "u": "P5 pintu KM/WC PVC/aluminium",
+     "v": 2,
+     "s": "unit",
+     "h": 1500000,
+     "t": 3000000
+    },
+    {
+     "u": "P6 pintu servis aluminium + kaca",
+     "v": 1,
+     "s": "unit",
+     "h": 2700000,
+     "t": 2700000
+    },
+    {
+     "u": "PG pintu geser kaca 2 daun 270×240 ke taman",
+     "v": 1,
+     "s": "unit",
+     "h": 8500000,
+     "t": 8500000
+    },
+    {
+     "u": "Jendela aluminium + kaca 5 mm",
+     "v": 12.4,
+     "s": "m²",
+     "h": 1200000,
+     "t": 14880000
+    },
+    {
+     "u": "Kunci, engsel, handle, grendel",
+     "v": 1,
+     "s": "ls",
+     "h": 3500000,
+     "t": 3500000
+    },
+    {
+     "u": "Kisi kayu depan KT. Anak",
+     "v": 1,
+     "s": "ls",
+     "h": 2800000,
+     "t": 2800000
+    }
+   ],
+   "total": 52580000
+  },
+  {
+   "code": "F",
+   "name": "Plafon",
+   "stage": 6,
+   "items": [
+    {
+     "u": "Plafon gypsum 9 mm rangka hollow",
+     "v": 55.3,
+     "s": "m²",
+     "h": 175000,
+     "t": 9677500
+    },
+    {
+     "u": "List profil gypsum",
+     "v": 95,
+     "s": "m'",
+     "h": 35000,
+     "t": 3325000
+    }
+   ],
+   "total": 13002500
+  },
+  {
+   "code": "G",
+   "name": "Lantai & dinding keramik",
+   "stage": 6,
+   "items": [
+    {
+     "u": "Lantai kerja / rabat beton t = 7 cm",
+     "v": 60.3,
+     "s": "m²",
+     "h": 125000,
+     "t": 7537500
+    },
+    {
+     "u": "Granit 60×60 unpolished",
+     "v": 56.3,
+     "s": "m²",
+     "h": 285000,
+     "t": 16045500
+    },
+    {
+     "u": "Keramik teras anti-slip",
+     "v": 6.2,
+     "s": "m²",
+     "h": 230000,
+     "t": 1426000
+    },
+    {
+     "u": "Keramik lantai KM & WC tamu",
+     "v": 3.5,
+     "s": "m²",
+     "h": 240000,
+     "t": 840000
+    },
+    {
+     "u": "Keramik dinding KM & WC h 1,6 m",
+     "v": 17,
+     "s": "m²",
+     "h": 250000,
+     "t": 4250000
+    },
+    {
+     "u": "Plint granit",
+     "v": 80,
+     "s": "m'",
+     "h": 45000,
+     "t": 3600000
+    }
+   ],
+   "total": 33699000
+  },
+  {
+   "code": "I",
+   "name": "Sanitasi & plumbing",
+   "stage": 7,
+   "items": [
+    {
+     "u": "Kloset duduk + shower spray",
+     "v": 2,
+     "s": "unit",
+     "h": 3000000,
+     "t": 6000000
+    },
+    {
+     "u": "Wastafel + kran + sifon",
+     "v": 2,
+     "s": "unit",
+     "h": 1300000,
+     "t": 2600000
+    },
+    {
+     "u": "Shower set, floor drain & aksesoris KM",
+     "v": 1,
+     "s": "ls",
+     "h": 2200000,
+     "t": 2200000
+    },
+    {
+     "u": "Sink dapur + kran",
+     "v": 1,
+     "s": "unit",
+     "h": 2200000,
+     "t": 2200000
+    },
+    {
+     "u": "Instalasi air bersih pipa PPR",
+     "v": 1,
+     "s": "ls",
+     "h": 5000000,
+     "t": 5000000
+    },
+    {
+     "u": "Instalasi air kotor & bekas PVC 3–4\"",
+     "v": 1,
+     "s": "ls",
+     "h": 6000000,
+     "t": 6000000
+    },
+    {
+     "u": "Septic tank biotech 1,2 m³ terpasang",
+     "v": 1,
+     "s": "unit",
+     "h": 6000000,
+     "t": 6000000
+    },
+    {
+     "u": "Sumur resapan Ø 80 buis beton",
+     "v": 2,
+     "s": "unit",
+     "h": 2700000,
+     "t": 5400000
+    },
+    {
+     "u": "Tandon 550 L + dudukan + pompa",
+     "v": 1,
+     "s": "ls",
+     "h": 4200000,
+     "t": 4200000
+    }
+   ],
+   "total": 39600000
+  },
+  {
+   "code": "J",
+   "name": "Instalasi listrik",
+   "stage": 7,
+   "items": [
+    {
+     "u": "Titik lampu, saklar & stop kontak",
+     "v": 28,
+     "s": "titik",
+     "h": 380000,
+     "t": 10640000
+    },
+    {
+     "u": "Panel MCB 6 grup + grounding",
+     "v": 1,
+     "s": "ls",
+     "h": 2800000,
+     "t": 2800000
+    },
+    {
+     "u": "Lampu downlight LED",
+     "v": 18,
+     "s": "unit",
+     "h": 130000,
+     "t": 2340000
+    },
+    {
+     "u": "Pasang baru PLN 2.200 VA (perkiraan)",
+     "v": 1,
+     "s": "ls",
+     "h": 2800000,
+     "t": 2800000
+    }
+   ],
+   "total": 18580000
+  },
+  {
+   "code": "K",
+   "name": "Pengecatan",
+   "stage": 7,
+   "items": [
+    {
+     "u": "Cat dinding interior (dasar + 2 lapis)",
+     "v": 265.2,
+     "s": "m²",
+     "h": 40000,
+     "t": 10608000
+    },
+    {
+     "u": "Cat eksterior weathershield",
+     "v": 142.8,
+     "s": "m²",
+     "h": 60000,
+     "t": 8568000
+    },
+    {
+     "u": "Cat plafon",
+     "v": 55.3,
+     "s": "m²",
+     "h": 32000,
+     "t": 1769600
+    }
+   ],
+   "total": 20945600
+  },
+  {
+   "code": "L",
+   "name": "Pagar & halaman",
+   "stage": 8,
+   "items": [
+    {
+     "u": "Pagar depan h 1,8 m (pondasi, pilar, kisi komposit, pintu geser)",
+     "v": 6.7,
+     "s": "m'",
+     "h": 2400000,
+     "t": 16080000
+    },
+    {
+     "u": "Pagar belakang bata plester h 2,2 m + roster",
+     "v": 6.7,
+     "s": "m'",
+     "h": 1400000,
+     "t": 9380000
+    },
+    {
+     "u": "Paving halaman depan & rabat halaman servis",
+     "v": 17.6,
+     "s": "m²",
+     "h": 200000,
+     "t": 3520000
+    }
+   ],
+   "total": 28980000
+  },
+  {
+   "code": "M",
+   "name": "Taman dalam",
+   "stage": 8,
+   "items": [
+    {
+     "u": "Tanah taman, rumput, pohon & tanaman",
+     "v": 1,
+     "s": "ls",
+     "h": 4800000,
+     "t": 4800000
+    },
+    {
+     "u": "Kolam kecil + pompa sirkulasi",
+     "v": 1,
+     "s": "ls",
+     "h": 3800000,
+     "t": 3800000
+    },
+    {
+     "u": "Vertical garden + irigasi tetes",
+     "v": 1,
+     "s": "ls",
+     "h": 3200000,
+     "t": 3200000
+    },
+    {
+     "u": "Koral & batu pijak",
+     "v": 1,
+     "s": "ls",
+     "h": 1300000,
+     "t": 1300000
+    }
+   ],
+   "total": 13100000
+  },
+  {
+   "code": "N",
+   "name": "Dapur & penyelesaian",
+   "stage": 9,
+   "items": [
+    {
+     "u": "Meja dapur beton + top granit + kabinet bawah",
+     "v": 3.4,
+     "s": "m'",
+     "h": 2300000,
+     "t": 7820000
+    },
+    {
+     "u": "Meja bar / makan",
+     "v": 1.4,
+     "s": "m'",
+     "h": 2000000,
+     "t": 2800000
+    },
+    {
+     "u": "Pembersihan akhir & serah terima",
+     "v": 1,
+     "s": "ls",
+     "h": 1800000,
+     "t": 1800000
+    }
+   ],
+   "total": 12420000
+  }
+ ],
+ "subtotal": 440963300,
+ "jasa": 35277064,
+ "jasa_pct": 0.08,
+ "cadangan": 44096330,
+ "cadangan_pct": 0.1,
+ "total": 520336694,
+ "luas_tertutup": 60.1,
+ "luas_teras": 7.0,
+ "stages": [
+  {
+   "n": 1,
+   "name": "Persiapan lahan",
+   "start": 0,
+   "end": 1,
+   "fisik": 17750000,
+   "total": 20945000,
+   "secs": [
+    "A"
+   ]
+  },
+  {
+   "n": 2,
+   "name": "Galian & pondasi",
+   "start": 1,
+   "end": 3,
+   "fisik": 43538000,
+   "total": 51374840,
+   "secs": [
+    "B"
+   ]
+  },
+  {
+   "n": 3,
+   "name": "Struktur & dinding",
+   "start": 3,
+   "end": 8,
+   "fisik": 106264200,
+   "total": 125391756,
+   "secs": [
+    "C",
+    "D"
+   ]
+  },
+  {
+   "n": 4,
+   "name": "Rangka atap & genteng",
+   "start": 8,
+   "end": 10,
+   "fisik": 40504000,
+   "total": 47794720,
+   "secs": [
+    "E"
+   ]
+  },
+  {
+   "n": 5,
+   "name": "Kusen, pintu & jendela",
+   "start": 10,
+   "end": 12,
+   "fisik": 52580000,
+   "total": 62044400,
+   "secs": [
+    "H"
+   ]
+  },
+  {
+   "n": 6,
+   "name": "Plafon & lantai",
+   "start": 12,
+   "end": 15,
+   "fisik": 46701500,
+   "total": 55107770,
+   "secs": [
+    "F",
+    "G"
+   ]
+  },
+  {
+   "n": 7,
+   "name": "Instalasi & pengecatan",
+   "start": 15,
+   "end": 17,
+   "fisik": 79125600,
+   "total": 93368208,
+   "secs": [
+    "I",
+    "J",
+    "K"
+   ]
+  },
+  {
+   "n": 8,
+   "name": "Pagar, halaman & taman",
+   "start": 17,
+   "end": 19,
+   "fisik": 42080000,
+   "total": 49654400,
+   "secs": [
+    "L",
+    "M"
+   ]
+  },
+  {
+   "n": 9,
+   "name": "Dapur & serah terima",
+   "start": 19,
+   "end": 20,
+   "fisik": 12420000,
+   "total": 14655600,
+   "secs": [
+    "N"
+   ]
+  }
+ ],
+ "minggu": 20
+}
