@@ -228,7 +228,10 @@ def draw_furn(msp):
                 rect(msp, x + 100, y + d - 500, w - 200, 420, "A-FURN")
                 msp.add_line((x, y + d - 800), (x + w, y + d - 800), dxfattribs={"layer": "A-FURN"})
         if k == "sofa":
-            if f.get("back") == "n":
+            if f.get("back") == "s" or f.get("face") == "n":
+                rect(msp, x, y, w, 200, "A-FURN")
+                rect(msp, x, y, 180, d, "A-FURN"); rect(msp, x + w - 180, y, 180, d, "A-FURN")
+            elif f.get("back") == "n":
                 rect(msp, x, y + d - 200, w, 200, "A-FURN")
                 rect(msp, x, y, 180, d, "A-FURN"); rect(msp, x + w - 180, y, 180, d, "A-FURN")
             else:
@@ -279,8 +282,9 @@ def draw_garden(msp):
         rect(msp, sx - 250, sy - 200, 500, 400, "A-FURN")
     for (sx, sy, sr) in gd["shrubs"]:
         msp.add_circle((sx, sy), sr, dxfattribs={"layer": "A-PLNT", "color": 3})
-    text(msp, "kolam", 2480, 6650, 90, layer="A-PLNT", color=5)
-    text(msp, "vertical garden", 280, 7500, 75, layer="A-PLNT", color=3, rot=90)
+    text(msp, "kolam", pond.centroid.x, pond.centroid.y, 90, layer="A-PLNT", color=5)
+    tb = taman.bounds
+    text(msp, "vertical garden", 280, (tb[1] + tb[3]) / 2, 75, layer="A-PLNT", color=3, rot=90)
     # front yard & service yard items
     rect(msp, 350, 400, 700, 1900 - 800, "A-FURN"); text(msp, "motor", 700, 950, 70, layer="A-FURN", rot=90)
     rect(msp, 1200, 400, 700, 1100, "A-FURN"); text(msp, "motor", 1550, 950, 70, layer="A-FURN", rot=90)
@@ -289,8 +293,9 @@ def draw_garden(msp):
     msp.add_circle((900, 7600 - 700), 300, dxfattribs={"layer": "A-HIDDEN"}) if False else None
     msp.add_circle((2250, 8650 - 1350), 1, dxfattribs={"layer": "A-HIDDEN"}) if False else None
     # sumur resapan
-    msp.add_circle((2750, 8500), 300, dxfattribs={"layer": "A-HIDDEN"})
-    text(msp, "SR", 2750, 8500, 90, layer="A-ANNO", color=1)
+    srx, sry = (2750, 8500) if G.garden.get("sr") is None else G.garden["sr"]
+    msp.add_circle((srx, sry), 300, dxfattribs={"layer": "A-HIDDEN"})
+    text(msp, "SR", srx, sry, 90, layer="A-ANNO", color=1)
     msp.add_line((900, 13300), (5700, 13300), dxfattribs={"layer": "A-HIDDEN"})
     text(msp, "jemuran", 3300, 13420, 80, layer="A-FURN")
 

@@ -1,13 +1,20 @@
-import json, re
-d=open('/home/claude/data.json').read()
-rab=json.load(open('/home/claude/rab.json'))
+import json, re, base64, os
 imp='<script type="importmap">\n{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/objects/Water.js":"./vendor/Water.js","three/addons/environments/RoomEnvironment.js":"./vendor/RoomEnvironment.js","three/addons/geometries/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js"}}\n</script>'
 t=open('/home/claude/3d_template.html').read()
 t=re.sub(r'<script type="importmap">.*?</script>', imp, t, flags=re.S)
-open('/home/claude/dh/3d.html','w').write(t.replace('/*DATA*/',d))
-tl=re.sub(r'<script type="importmap">.*?</script>', imp, open('/home/claude/timelapse_template.html').read(), flags=re.S).replace('/*DATA*/',d).replace('/*RAB*/',json.dumps(rab,ensure_ascii=False))
-tot=sum(s['total'] for s in rab['stages'])
-tl=tl.replace('TOTALTXT','Rp '+f"{tot/1e6:,.1f}".replace(',','X').replace('.',',').replace('X','.')+' jt')
+open('/home/claude/dh/3d.html','w').write(t.replace('/*DATA*/','null'))
+tl=re.sub(r'<script type="importmap">.*?</script>', imp, open('/home/claude/timelapse_template.html').read(), flags=re.S)
+tl=tl.replace('/*DATA*/','null').replace('/*RAB*/','null').replace('TOTALTXT','–')
 open('/home/claude/dh/timelapse.html','w').write(tl)
-json.dump(rab,open('/home/claude/dh/data/rab.json','w'),ensure_ascii=False,indent=1)
+# offline single-file 3D per desain
+V='/home/claude/dh/vendor/'
+mods={"three":"three.module.min.js","three/addons/controls/OrbitControls.js":"OrbitControls.js","three/addons/objects/Water.js":"Water.js",
+      "three/addons/environments/RoomEnvironment.js":"RoomEnvironment.js","three/addons/geometries/RoundedBoxGeometry.js":"RoundedBoxGeometry.js"}
+b64={k:'data:text/javascript;base64,'+base64.b64encode(open(V+f,'rb').read()).decode() for k,f in mods.items()}
+imp2='<script type="importmap">\n'+json.dumps({"imports":b64})+'\n</script>'
+os.makedirs('/home/claude/dh/downloads',exist_ok=True)
+for d in ['t60','t45','t36','t27']:
+    data=open(f'/home/claude/dh/data/house_{d}.json').read()
+    o=re.sub(r'<script type="importmap">.*?</script>', lambda m: imp2, t, flags=re.S).replace('/*DATA*/',data)
+    open(f'/home/claude/dh/downloads/DreamHouse-3D-{d}-offline.html','w').write(o)
 print('ok')

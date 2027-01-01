@@ -48,7 +48,7 @@
 <div id="load">Memuat model 3D…</div>
 <canvas id="c"></canvas>
 <div class="top">
-  <div class="card title"><b>Rumah Taman Dalam 7×14</b><span id="sub">Anda di: <span id="room">Jalan</span></span></div>
+  <div class="card title"><b id="dtitle">Rumah Taman Dalam 7×14</b><span id="sub">Anda di: <span id="room">Jalan</span></span></div>
   <div class="card mode"><button id="mOrbit">Maket</button><button id="mWalk" class="on">Jelajah</button><button id="bFs" aria-label="Layar penuh" title="Layar penuh">⛶</button><button id="bClose" aria-label="Tutup" title="Tutup, kembali ke beranda">✕</button></div>
 </div>
 <div class="card mapc"><canvas id="map" width="220" height="440" aria-label="Peta mini"></canvas></div>
@@ -81,7 +81,11 @@ import { Water } from 'three/addons/objects/Water.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const D = /*DATA*/;
+const DID = new URLSearchParams(location.search).get('d') || 't60';
+const D = /*DATA*/ ?? await (await fetch('data/house_' + DID + '.json')).json();
+const ST = D.site, BE = ST.build_end, TM = ST.taman;
+if (D.name && document.getElementById('dtitle')) { document.getElementById('dtitle').textContent = 'Rumah Taman Dalam · ' + D.name.split(' ·')[0]; document.title = 'Jelajah 3D — ' + D.name; }
+const inRect = (x, y, r) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
 const M = v => v / 1000;               // mm -> m
 // plan (x east, y north/back, z up, mm) -> three (x, y up, z = -plan y)
 const V = (x, y, z) => new THREE.Vector3(M(x), M(z), -M(y));
@@ -340,17 +344,18 @@ addBox(house, 150, 150, 0, 6850, 1500, 12, 'concrete', true, false);            
     im.setMatrixAt(i, _m); const v = .5 + rnd() * .18; col.setRGB(v, v * .98, v * .94); if (rnd() < .12) col.multiplyScalar(.82); im.setColorAt(i, col); });
   im.castShadow = false; im.receiveShadow = true; house.add(im); }
 addBox(house, 150, 1500, 0, 6850, 2500, 150, 'terracotta');                    // teras
-addBox(house, 150, 12575, 0, 6850, 13850, 30, 'concrete');                     // halaman servis
-// interior floor (granit) except taman
-addBox(house, 75, 2500, 0, 6925, 6000, FLOOR, 'granite');
-addBox(house, 3300, 6000, 0, 6925, 9000, FLOOR, 'granite');
-addBox(house, 75, 9000, 0, 6925, 12500, FLOOR, 'granite');
-addBox(house, 3375, 10775, FLOOR, 4525, 12425, FLOOR + 5, 'mosaic');
-addBox(house, 2075, 4575, FLOOR, 3225, 5925, FLOOR + 5, 'mosaic');
+if (ST.rear.kind === 'servis') addBox(house, 150, ST.rear.y0, 0, 6850, 13850, 30, 'concrete');   // halaman servis
+else { addBox(house, 150, ST.rear.y0, 0, 6850, 13850, 60, 'grass', true, false); addBox(house, 150, ST.rear.y0, 60, 1350, BE + 2300, 75, 'concrete', true, false); } // lahan tumbuh + jalur
+for (const f of ST.floors) addBox(house, f[0], f[1], 0, f[2], f[3], FLOOR, 'granite');
+for (const r of D.rooms) if (r.id === 'km' || r.id === 'wctamu') addBox(house, r.b[0] + 75, r.b[1] + 75, FLOOR, r.b[2] - 75, r.b[3] - 75, FLOOR + 5, 'mosaic');
 // taman
-addBox(house, 150, 6075, 0, 3225, 8925, 100, 'grass');
-const pond = D.garden.pond;
-addBox(house, 1900, 6300, 0, 3050, 7000, 40, 'felt', true, false); addBox(house, 2550, 7000, 0, 3050, 7500, 40, 'felt', true, false); // dasar kolam
+addBox(house, TM[0] + 75, TM[1] + 75, 0, TM[2] - 75, TM[3] - 75, 100, 'grass');
+const pond = D.garden.pond, PB = [Math.min(...pond.map(p => p[0])), Math.min(...pond.map(p => p[1])), Math.max(...pond.map(p => p[0])), Math.max(...pond.map(p => p[1]))];
+const inPond = (x, y, m = 0) => { let c = false; for (let i = 0, j = pond.length - 1; i < pond.length; j = i++) { const [xi, yi] = pond[i], [xj, yj] = pond[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } if (c || !m) return c;
+  for (const [dx, dy] of [[m, 0], [-m, 0], [0, m], [0, -m]]) if (inPond(x + dx, y + dy)) return true; return false; };
+{ const sh = new THREE.Shape(pond.map(([x, y]) => new THREE.Vector2(M(x), M(y)))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, MAT.felt); m.position.y = M(40); m.receiveShadow = true; house.add(m); } // dasar kolam
 const waterNormals = (() => { const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), img = g.createImageData(S, S);
   const WV = [[1, 2, 0], [3, 1, 1.3], [2, 5, 2.1], [5, 3, .7], [7, 6, 2.9], [4, 9, 1.7], [11, 4, .4], [9, 13, 2.2]];
   const H = (x, y) => { let h = 0; for (const [a, b, p] of WV) h += Math.sin(2 * Math.PI * (a * x + b * y) / S + p) / Math.sqrt(a * a + b * b); return h; };
@@ -363,11 +368,11 @@ const water = new Water(new THREE.ShapeGeometry(pondShape), { textureWidth: 512,
   sunDirection: sun.position.clone().normalize(), sunColor: 0xfff4e0, waterColor: 0x0f3a44, distortionScale: 2.4, fog: true });
 water.rotation.x = -Math.PI / 2; water.position.y = M(110); water.material.uniforms.size.value = 2.2; water.receiveShadow = false; house.add(water);
 TICK.push(dt => { water.material.uniforms.time.value += dt * .55; });
-addBox(house, 1840, 6240, 0, 3110, 6300, 160, 'stone'); addBox(house, 1840, 6240, 0, 1900, 7060, 160, 'stone');
-addBox(house, 1840, 7000, 0, 2550, 7060, 160, 'stone'); addBox(house, 2490, 7060, 0, 2550, 7560, 160, 'stone');
-addBox(house, 2490, 7500, 0, 3110, 7560, 160, 'stone');
+for (let i = 0; i < pond.length; i++) { const a = pond[i], b = pond[(i + 1) % pond.length];
+  addBox(house, Math.min(a[0], b[0]) - 60, Math.min(a[1], b[1]) - 60, 0, Math.max(a[0], b[0]) + 60, Math.max(a[1], b[1]) + 60, 160, 'stone', true, false);
+  COL.push([Math.min(a[0], b[0]) - 60, Math.min(a[1], b[1]) - 60, Math.max(a[0], b[0]) + 60, Math.max(a[1], b[1]) + 60, 0, 1000]); }
 for (const [sx, sy] of D.garden.stones) addBox(house, sx - 250, sy - 200, 100, sx + 250, sy + 200, 130, 'concrete');
-addBox(house, 150, 8050, 100, 900, 8925, 115, 'gravel');
+{ const gv = D.garden.gravel; addBox(house, gv[0], gv[1], 100, gv[2], gv[3], 115, 'gravel'); }
 // ---------- vegetation: instanced leaf cards, tree, shrubs, vertical garden, grass ----------
 const LEAF_S = [], LEAF_B = [];
 function card(arr, pos, size, rx = rnd() * 6.28, ry = rnd() * 6.28, rz = rnd() * 6.28) { _e.set(rx, ry, rz); _q.setFromEuler(_e); _s.set(size, size, size); arr.push(new THREE.Matrix4().compose(pos.clone(), _q.clone(), _s.clone())); }
@@ -392,18 +397,18 @@ function tree2(x, y, r, h) {
 tree2(D.garden.tree[0], D.garden.tree[1], D.garden.tree[2], 3300);
 tree2(6300, 800, 420, 1900);
 COL.push([D.garden.tree[0] - 150, D.garden.tree[1] - 150, D.garden.tree[0] + 150, D.garden.tree[1] + 150, 0, 3000]);
-COL.push([1840, 6240, 3110, 7060, 0, 1000], [2490, 7000, 3110, 7560, 0, 1000], [6150, 650, 6450, 950, 0, 1000]);
+COL.push([6150, 650, 6450, 950, 0, 1000]);
 for (const [sx, sy, sr] of D.garden.shrubs) { const c = V(sx, sy, 100 + sr * .8); cluster(LEAF_S, c, M(sr) * 1.1, 55, .26); }
 // vertical garden (panel felt + daun besar menghadap timur)
-addBox(house, 150, 6150, 700, 190, 8850, 3100, 'felt', true, false);
-for (let i = 0; i < 260; i++) { const yy = 6200 + rnd() * 2600, zz = 750 + rnd() * 2300;
+addBox(house, 150, TM[1] + 150, 700, 190, TM[3] - 150, 3100, 'felt', true, false);
+for (let i = 0; i < Math.round(260 * (TM[3] - TM[1] - 300) / 2700); i++) { const yy = TM[1] + 200 + rnd() * (TM[3] - TM[1] - 400), zz = 750 + rnd() * 2300;
   card(LEAF_B, V(200 + rnd() * 110, yy, zz), .2 + rnd() * .12, (rnd() - .5) * .8, Math.PI / 2 + (rnd() - .5) * .9, (rnd() - .5) * 1.2); }
 // tanaman pot: teras (sansevieria) & R. keluarga
 function pot(x, y, r, hgt, big) { const b = V(x, y, (y > 2500 ? FLOOR : 150)); cy(house, M(r), M(r) * .78, M(hgt) * .35, MAT.potC, b.x, b.y + M(hgt) * .175, b.z, 18);
   cy(house, M(r) * .92, M(r) * .92, .01, MAT.soil, b.x, b.y + M(hgt) * .35, b.z, 18);
   for (let i = 0; i < (big ? 26 : 18); i++) card(big ? LEAF_B : LEAF_S, new THREE.Vector3(b.x + (rnd() - .5) * M(r) * 1.4, b.y + M(hgt) * (.45 + rnd() * .55), b.z + (rnd() - .5) * M(r) * 1.4), big ? .32 + rnd() * .12 : .3, (rnd() - .5) * 1.2, rnd() * 6.28, (rnd() - .5) * .6);
   COL.push([x - r, y - r, x + r, y + r, 0, 1200]); }
-pot(1750, 2250, 170, 900, true); pot(3300, 2200, 150, 800, true); pot(6650, 6230, 170, 1300, true);
+for (const [x, y, r, h] of ST.pots) pot(x, y, r, h, true);
 function leafInst(arr, map, key) { const geo = new THREE.PlaneGeometry(1, 1); const im = new THREE.InstancedMesh(geo, leafMat(map, key), arr.length);
   arr.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; im.receiveShadow = true;
   im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .45 }); house.add(im); return im; }
@@ -415,13 +420,13 @@ const flowerTex = alphaTex((g, s) => { g.clearRect(0, 0, s, s);
     g.fillStyle = '#f5c242'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } });
 const FL = [];
 for (const [sx, sy, sr] of D.garden.shrubs) for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, r = sr + 60 + rnd() * 220; card(FL, V(sx + Math.cos(a) * r, sy + Math.sin(a) * r, 190), .2 + rnd() * .08, 0, rnd() * 6.28, 0); }
-for (let i = 0; i < 40; i++) card(FL, V(260 + rnd() * 160, 6200 + rnd() * 2600, 190), .2 + rnd() * .08, 0, rnd() * 6.28, 0);
-for (let i = 0; i < 24; i++) card(FL, V(1850 + rnd() * 1250, 7650 + rnd() * 1200, 190), .18 + rnd() * .06, 0, rnd() * 6.28, 0);
+for (let i = 0; i < 40; i++) card(FL, V(260 + rnd() * 160, TM[1] + 200 + rnd() * (TM[3] - TM[1] - 400), 190), .2 + rnd() * .08, 0, rnd() * 6.28, 0);
+for (let i = 0, k = 0; i < 24 && k < 400; k++) { const x = TM[0] + 300 + rnd() * (TM[2] - TM[0] - 600), y = TM[1] + 300 + rnd() * (TM[3] - TM[1] - 600); if (inPond(x, y, 200)) continue; card(FL, V(x, y, 190), .18 + rnd() * .06, 0, rnd() * 6.28, 0); i++; }
 leafInst(LEAF_S, leafSmall, 'ls'); leafInst(LEAF_B, leafBig, 'lb'); leafInst(FL, flowerTex, 'fl');
 // kerikil & batu koral (instanced)
-{ const P = []; for (let i = 0; i < (LOW ? 500 : 900); i++) P.push([160 + rnd() * 735, 8060 + rnd() * 860, 115]);
+{ const P = [], gv = D.garden.gravel; for (let i = 0; i < (LOW ? 500 : 900); i++) P.push([gv[0] + 10 + rnd() * (gv[2] - gv[0] - 20), gv[1] + 10 + rnd() * (gv[3] - gv[1] - 20), 115]);
   const ring = D.garden.pond; for (let i = 0; i < 360; i++) { const k = Math.floor(rnd() * ring.length), a = ring[k], b = ring[(k + 1) % ring.length], t = rnd();
-    const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; const cx = 2475, cy = 6900; const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1;
+    const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; const cx = (PB[0] + PB[2]) / 2, cy = (PB[1] + PB[3]) / 2; const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1;
     P.push([x + dx / l * (90 + rnd() * 90), y + dy / l * (90 + rnd() * 90), 100]); }
   const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mk({ color: '#ffffff', roughness: .7, envMapIntensity: .5 }), P.length), col = new THREE.Color();
   P.forEach(([x, y, z], i) => { const r = 10 + rnd() * 22; _e.set(rnd() * 3, rnd() * 3, rnd() * 3); _q.setFromEuler(_e);
@@ -437,7 +442,7 @@ leafInst(LEAF_S, leafSmall, 'ls'); leafInst(LEAF_B, leafBig, 'lb'); leafInst(FL,
   const flies = [];
   for (let i = 0; i < 6; i++) { const b = new THREE.Group(), l = new THREE.Mesh(wg, wm), r = new THREE.Mesh(wg, wm); r.scale.x = -1; b.add(l, r);
     const bd = new THREE.Mesh(new THREE.CapsuleGeometry(.005, .04, 3, 6), MAT.darkMetal); bd.rotation.z = Math.PI / 2; b.add(bd); b.rotation.order = 'YXZ'; house.add(b);
-    const home = i < 4 ? [1700, 7500, 900] : [4800 + i * 500, 800, 900];
+    const home = i < 4 ? [(TM[0] + TM[2]) / 2, (TM[1] + TM[3]) / 2, 900] : [4800 + i * 500, 800, 900];
     flies.push({ b, l, r, home, ph: rnd() * 10, sp: .4 + rnd() * .4, R: i < 4 ? .9 : .7 }); }
   TICK.push(() => { const t = timeU.value; for (const f of flies) { const a = t * f.sp + f.ph;
     const x = M(f.home[0]) + Math.cos(a) * f.R + Math.sin(a * 2.3) * .25, z = -M(f.home[1]) + Math.sin(a * 1.3) * f.R * .8, y = M(f.home[2]) + Math.sin(a * 3.1) * .3 + .2;
@@ -448,27 +453,31 @@ leafInst(LEAF_S, leafSmall, 'ls'); leafInst(LEAF_B, leafBig, 'lb'); leafInst(FL,
   const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / .17; p.setX(i, p.getX(i) * (1 - t * .92)); p.setZ(i, t * t * .035); } blade.computeVertexNormals();
   const gm = windify(mk({ color: '#ffffff', side: THREE.DoubleSide, roughness: .8, envMapIntensity: .2 }), .045, 'grass', 'clamp(position.y / 0.17, 0.0, 1.0) * clamp(position.y / 0.17, 0.0, 1.0)');
   const N = 9000, grass = new THREE.InstancedMesh(blade, gm, N), col = new THREE.Color(); let n = 0, tries = 0;
-  const out = (x, y) => (x > 1820 && x < 3130 && y > 6220 && y < 7080) || (x > 2470 && x < 3130 && y > 6980 && y < 7580) || (x < 910 && y > 8040) || x < 250
+  const gv = D.garden.gravel, out = (x, y) => inPond(x, y, 80) || (x < gv[2] + 10 && y > gv[1] - 10 && y < gv[3] + 10) || x < 250
     || D.garden.stones.some(([sx, sy]) => Math.abs(x - sx) < 270 && Math.abs(y - sy) < 220) || Math.hypot(x - D.garden.tree[0], y - D.garden.tree[1]) < 180;
-  while (n < N && tries < 80000) { tries++; const x = 160 + rnd() * 3060, y = 6085 + rnd() * 2830; if (out(x, y)) continue;
+  while (n < N && tries < 80000) { tries++; const x = TM[0] + 85 + rnd() * (TM[2] - TM[0] - 170), y = TM[1] + 85 + rnd() * (TM[3] - TM[1] - 170); if (out(x, y)) continue;
     _e.set((rnd() - .5) * .35, rnd() * 6.28, (rnd() - .5) * .35); _q.setFromEuler(_e); const hs = .65 + rnd() * .8; _s.set(1, hs, 1);
     _m.compose(V(x, y, 100), _q, _s); grass.setMatrixAt(n, _m);
     col.setHSL(.24 + rnd() * .06, .45 + rnd() * .2, .24 + rnd() * .16); grass.setColorAt(n, col); n++; }
   grass.count = n; grass.receiveShadow = true; grass.castShadow = false; house.add(grass); }
 // ---------- walls ----------
 const H_WALL = 3500;
-function partyWall(x) {   // gable-shaped party wall (profile follows roof)
-  const R = D.roof, rz = y => { for (const k of ['front', 'rear']) { const r = R[k];
-      if (y >= r.y0 && y <= r.y1) { const half = (r.y1 - r.y0) / 2; return r.eave_z + (half - Math.abs(y - r.ridge)) * R.slope; } } return 3850; };
-  const P = [[1500, 0], [1500, rz(1500) + 100], [3750, rz(3750) + 100], [6000, rz(6000) + 100], [6000, 3850], [9000, 3850],
-    [9000, rz(9000) + 100], [10750, rz(10750) + 100], [12500, rz(12500) + 100], [12500, 0]];
+const SLOPE = 0.5774;
+function roofZ(y) { for (const r of ST.gables) if (y >= r.y0 - 1 && y <= r.y1 + 1) { const half = (r.y1 - r.y0) / 2; return r.eave_z + (half - Math.abs(y - r.ridge)) * SLOPE + 100; }
+  for (const f of ST.flats) if (y >= f.y0 - 1 && y <= f.y1 + 1) return f.z + 200; return 2400; }
+function partyWall(x, yEnd) {   // dinding batas: profil mengikuti atap
+  const ys = new Set([1500, yEnd]); for (const r of ST.gables) [r.y0, r.ridge, r.y1].forEach(v => ys.add(Math.max(1500, Math.min(yEnd, v))));
+  for (const f of ST.flats) [f.y0, f.y1].forEach(v => ys.add(Math.max(1500, Math.min(yEnd, v))));
+  const arr = [...ys].sort((a, b) => a - b), P = [[1500, 0]];
+  arr.forEach((y, i) => { const zl = i ? roofZ(y - 2) : roofZ(y + 2), zr = roofZ(Math.min(yEnd, y + 2)); P.push([y, i ? zl : zr]); if (i && i < arr.length - 1 && Math.abs(zl - zr) > 5) P.push([y, zr]); });
+  P.push([yEnd, 0]);
   const sh = new THREE.Shape(P.map(([y, z]) => new THREE.Vector2(M(y), M(z))));
   const g = new THREE.ExtrudeGeometry(sh, { depth: 0.15, bevelEnabled: false });
   const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.5, uv.getY(i) / 1.5);
   g.rotateY(Math.PI / 2);
   const m = new THREE.Mesh(g, MAT.plaster); m.position.x = M(x); m.castShadow = m.receiveShadow = true; house.add(m);
 }
-partyWall(0); partyWall(6850);
+for (const w of D.walls) if (w.kind === 'party') partyWall(w.a[0] < 3500 ? 0 : 6850, Math.max(w.a[1], w.b[1]));
 
 function wallPieces(w) {
   const hz = w.a[1] === w.b[1], t = w.t / 2;
@@ -477,10 +486,10 @@ function wallPieces(w) {
   const B = (ua, ub, za, zb, mk) => hz ? addBox(house, ua, c - t, za, ub, c + t, zb, mk) : addBox(house, c - t, ua, za, c + t, ub, zb, mk);
   const O = [...w.openings].sort((a, b) => a.s - b.s);
   let cur = u0;
-  const matFor = (ua, ub) => (w.id === 'W-depan' && ua >= 3225 && ub <= 4675) ? 'stone' : 'plaster';
+  const AC = ST.accent, matFor = (ua, ub) => (w.id === 'W-depan' && ua >= AC[0] && ub <= AC[1]) ? 'stone' : 'plaster';
   const solid = (a, b) => { if (b - a < 1) return;
     if (w.id === 'W-depan') { // split for stone accent
-      const cuts = [a, Math.max(a, Math.min(b, 3225)), Math.max(a, Math.min(b, 4675)), b];
+      const cuts = [a, Math.max(a, Math.min(b, AC[0])), Math.max(a, Math.min(b, AC[1])), b];
       for (let i = 0; i < 3; i++) if (cuts[i + 1] - cuts[i] > 1) B(cuts[i], cuts[i + 1], 0, H_WALL, i === 1 ? 'stone' : 'plaster');
     } else B(a, b, 0, H_WALL, 'plaster'); };
   for (const o of O) {
@@ -547,10 +556,10 @@ function fillOpening(w, o, hz, c, z0, z1) {
 }
 for (const w of D.walls) if (w.kind === 'house') wallPieces(w);
 // batu alam foyer: tiap batu adalah instance dengan ukuran, tonjolan & warna acak
-{ const pieces = []; const FACE_Y = 2425;
-  const inDoor = (x0, x1, z0, z1) => x1 > 3520 && x0 < 4480 && z0 < 2740;
-  for (let z = 300; z < 3310;) { const h = 70 + rnd() * 80; let x = 3225 - rnd() * 120;
-    while (x < 4675) { const l = 140 + rnd() * 240, x0 = Math.max(3228, x), x1 = Math.min(4672, x + l);
+{ const pieces = []; const FACE_Y = 2425, AC = ST.accent, OP = D.walls.find(w => w.id === 'W-depan').openings.filter(o => o.s < AC[1] && o.e > AC[0]);
+  const inDoor = (x0, x1, z0, z1) => OP.some(o => x1 > o.s && x0 < o.e && z1 > FLOOR + (o.type === 'door' ? 0 : o.sill) && z0 < FLOOR + (o.head || 2400) + 40);
+  for (let z = 300; z < 3310;) { const h = 70 + rnd() * 80; let x = AC[0] - rnd() * 120;
+    while (x < AC[1]) { const l = 140 + rnd() * 240, x0 = Math.max(AC[0] + 3, x), x1 = Math.min(AC[1] - 3, x + l);
       if (x1 - x0 > 40 && !inDoor(x0, x1, z, z + h)) pieces.push([x0 + 4, x1 - 4, z + 4, Math.min(3315, z + h) - 4, 12 + rnd() * 22]); x += l; } z += h; }
   const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), MAT.stone, pieces.length), col = new THREE.Color();
   pieces.forEach(([x0, x1, z0, z1, dp], i) => { _m.compose(V((x0 + x1) / 2, FACE_Y - dp / 2, (z0 + z1) / 2), _q.identity(), _s.set(M(x1 - x0), M(z1 - z0), M(dp)));
@@ -561,6 +570,8 @@ for (const w of D.walls) if (w.kind === 'house') wallPieces(w);
 for (const w of D.walls) {
   if (w.kind === 'fence_side') { const y0 = Math.min(w.a[1], w.b[1]), y1 = Math.max(w.a[1], w.b[1]);
     addBox(house, w.a[0] - 75, y0 - (y0 < 100 ? 75 : 0), 0, w.a[0] + 75, y1 + (y1 > 13800 ? 75 : 0), w.h, 'plasterGrey'); }
+  if (w.kind === 'fence_mid') { const x0 = Math.min(w.a[0], w.b[0]) - 75, x1 = Math.max(w.a[0], w.b[0]) + 75, y0 = Math.min(w.a[1], w.b[1]) - 75, y1 = Math.max(w.a[1], w.b[1]) + 75;
+    addBox(house, x0, y0, 0, x1, y1, w.h - 300, 'plasterGrey'); addBox(house, x0, y0, w.h - 300, x1, y1, w.h, 'roster'); }
 }
 // pagar belakang: solid + roster band + columns
 addBox(house, 150, 13850, 0, 6850, 14000, 1650, 'plasterGrey');
@@ -581,10 +592,10 @@ addBox(house, 3300 + GX, 160, 50, 3340 + GX, 200, 1750, 'alu'); addBox(house, 59
 addBox(house, 3300 + GX, 160, 50, 6000 + GX, 200, 90, 'alu'); addBox(house, 3300 + GX, 160, 1710, 6000 + GX, 200, 1750, 'alu');
 for (let z = 130; z + 100 <= 1700; z += 120) addBox(house, 3340 + GX, 170, z, 5960 + GX, 190, z + 100, 'composite');
 // kisi kayu depan KT anak
-for (let i = 0; i < 12; i++) addBox(house, 4900 + i * 150, 2330, 1050, 4950 + i * 150, 2380, 2900, 'wood');
-addBox(house, 4850, 2330, 2900, 6700, 2390, 2950, 'wood'); addBox(house, 4850, 2330, 1000, 6700, 2390, 1050, 'wood');
+{ const [k0, k1] = ST.kisi; for (let x = k0; x + 50 <= k1; x += 150) addBox(house, x, 2330, 1050, x + 50, 2380, 2900, 'wood');
+  addBox(house, k0 - 50, 2330, 2900, k1, 2390, 2950, 'wood'); addBox(house, k0 - 50, 2330, 1000, k1, 2390, 1050, 'wood'); }
 // lampu teras
-for (const x of [2500, 4000]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), MAT.lamp); l.position.copy(V(x, 2000, 3280)); roofG.add(l); }
+for (const x of ST.lamps) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), MAT.lamp); l.position.copy(V(x, 2000, 3280)); roofG.add(l); }
 
 // ---------- furniture (detail, rounded, textured) ----------
 const FACE = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 };
@@ -670,17 +681,17 @@ const B = {
 };
 for (const f of D.furn) { const [g, W, Dp, H] = place(f); (B[f.k] || B.cabinet)(g, W, Dp, H, f); }
 // karpet ruang keluarga & ruang tamu
-addBox(house, 4750, 6700, FLOOR, 5950, 8000, FLOOR + 8, 'granite', false, false).material = MAT.rug;
-addBox(house, 1350, 2950, FLOOR, 3100, 3550, FLOOR + 8, 'granite', false, false).material = MAT.rug;
+for (const r of ST.rugs) addBox(house, r[0], r[1], FLOOR, r[2], r[3], FLOOR + 8, 'granite', false, false).material = MAT.rug;
 // motor silhouettes in front yard
 for (const x of [700, 1550]) { addBox(house, x - 120, 450, 250, x + 120, 1450, 750, 'alu');
   for (const yy of [520, 1380]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.08, 16), MAT.alu);
     wh.rotation.z = Math.PI / 2; wh.position.copy(V(x, yy, 270)); house.add(wh); } }
 
 // ---------- roof ----------
+const ceilG0 = new THREE.Group();
 MAT.roofC = MAT.roof.clone(); MAT.roofC.side = THREE.DoubleSide; MAT.roofC.normalScale = new THREE.Vector2(.6, .6);
 function gable(r) {
-  const s = D.roof.slope, zr = r.eave_z + (r.ridge - r.y0) * s;
+  const s = SLOPE, zr = r.eave_z + (r.ridge - r.y0) * s;
   for (const [ya, yb] of [[r.y0, r.ridge], [r.ridge, r.y1]]) {
     const za = ya === r.ridge ? zr : r.eave_z, zb = yb === r.ridge ? zr : r.eave_z;
     const len = Math.hypot(M(yb - ya), M(zb - za));
@@ -702,17 +713,19 @@ function gable(r) {
   const rz = addBox(roofG, 150, r.ridge - 120, zr + 60, 6850, r.ridge + 120, zr + 160, 'roof');
   for (const ye of [r.y0, r.y1]) addBox(roofG, 150, ye - 20, r.eave_z - 200, 6850, ye + 20, r.eave_z + 60, 'wood');
 }
-gable(D.roof.front); gable(D.roof.rear);
-addBox(roofG, 3300, 6000, 3650, 6850, 6500, 3760, 'concrete'); addBox(roofG, 3300, 8500, 3650, 6850, 9000, 3760, 'concrete');
-addBox(roofG, 3300, 6500, 3650, 4000, 8500, 3760, 'concrete'); addBox(roofG, 6200, 6500, 3650, 6850, 8500, 3760, 'concrete');
-addBox(roofG, 4000, 6500, 3690, 6200, 8500, 3720, 'glass');    // skylight
+ST.gables.forEach(gable);
+for (const f of ST.flats) { const sk = f.sky;   // dak beton + skylight
+  if (!sk) addBox(roofG, f.x0, f.y0, f.z, f.x1, f.y1, f.z + 110, 'concrete');
+  else { addBox(roofG, f.x0, f.y0, f.z, f.x1, sk[1], f.z + 110, 'concrete'); addBox(roofG, f.x0, sk[3], f.z, f.x1, f.y1, f.z + 110, 'concrete');
+    addBox(roofG, f.x0, sk[1], f.z, sk[0], sk[3], f.z + 110, 'concrete'); addBox(roofG, sk[2], sk[1], f.z, f.x1, sk[3], f.z + 110, 'concrete');
+    addBox(roofG, sk[0], sk[1], f.z + 40, sk[2], sk[3], f.z + 70, 'glass'); }
+  addBox(ceilG0, f.x0, f.y0, f.z - 30, f.x1, f.y1, f.z, 'plaster', false); }
 addBox(roofG, 150, 1200, 3320, 6850, 2575, 3340, 'plaster');     // plafon teras
 
 // ---------- plafon & lampu (mode jelajah) ----------
-const ceilG = new THREE.Group(); scene.add(ceilG);
-addBox(ceilG, 75, 2500, 3300, 6925, 6000, 3320, 'plaster', false);
-addBox(ceilG, 75, 9000, 3300, 6925, 12500, 3320, 'plaster', false);
-for (const [x, y] of [[1300, 4000], [3950, 4200], [5800, 4200], [5000, 7500], [1500, 10800], [5700, 10800], [3950, 11500], [2700, 5200]]) {
+const ceilG = ceilG0; scene.add(ceilG);
+for (const c of ST.ceilings) addBox(ceilG, c[0], c[1], 3300, c[2], c[3], 3320, 'plaster', false);
+for (const [x, y] of D.rooms.filter(r => !['halaman', 'teras', 'servis', 'taman'].includes(r.id) && r.area > 2.5).map(r => [r.x, r.y])) {
   const L = new THREE.PointLight('#ffe9c4', 2.2, 6, 1.6); L.position.copy(V(x, y, 3150)); ceilG.add(L);
   const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 16), MAT.lamp); b.position.copy(V(x, y, 3290)); ceilG.add(b);
 }
@@ -759,8 +772,8 @@ function groundZ(x, y) {
   if (y < 0) return 60;
   if (y < 1500) return 20;
   if (y < 2500) return 150;
-  if (y < 12500 && x > 75 && x < 6925) return (x < 3300 && y > 6000 && y < 9000) ? 100 : 300;
-  return 30;
+  if (x > 75 && x < 6925) { if (inRect(x, y, TM)) return 100; if (ST.floors.some(f => x >= f[0] && x <= f[2] && y >= f[1] && y <= f[3])) return 300; }
+  return ST.rear.kind === 'servis' ? 30 : 60;
 }
 function collide(nx, ny) {
   const g = groundZ(nx, ny);
@@ -778,10 +791,7 @@ function collide(nx, ny) {
   }
   return [Math.max(-6000, Math.min(13000, nx)), Math.max(-8500, Math.min(14500, ny))];
 }
-const TOUR = [   // nama, x, y (mm), arah pandang (° ; 0 = ke belakang/utara, 90 = barat), pitch
-  ['Jalan', 3500, -3600, 0, 0], ['Teras', 5900, 1650, 55, 0.05], ['R. Tamu', 700, 3350, -45, -0.2], ['Foyer', 3950, 2800, 0, -0.05],
-  ['R. Keluarga', 5000, 7850, 105, -0.15], ['Taman dalam', 2650, 8600, 155, -0.28], ['Dapur', 4950, 9300, -65, -0.2], ['KT. Utama', 2750, 9650, 50, -0.15],
-  ['KT. Anak', 4950, 5650, -150, -0.2], ['KM', 3950, 10250, 0, -0.25], ['Halaman servis', 1300, 13250, -90, -0.1]];
+const TOUR = ST.tour;   // nama, x, y (mm), arah pandang (°), pitch
 $('tour').innerHTML = TOUR.map((t, i) => `<button data-i="${i}">${t[0]}</button>`).join('');
 let tp = null;
 function teleport(i) {
@@ -891,7 +901,7 @@ const ZC = { publik: '#E8B4A0', semi: '#F3D98B', privat: '#A9C6E8', servis: '#d6
 const mapBg = document.createElement('canvas'); mapBg.width = mc.width; mapBg.height = mc.height;
 { const g = mapBg.getContext('2d'); g.fillStyle = '#faf8f4'; g.fillRect(0, 0, mc.width, mc.height);
   for (const r of D.rooms) { const [x0, y1] = mp(r.b[0], r.b[1]), [x1, y0] = mp(r.b[2], r.b[3]); g.fillStyle = ZC[r.zone]; g.fillRect(x0, y0, x1 - x0, y1 - y0); }
-  g.fillStyle = '#A8D5A2'; { const [x0, y1] = mp(75, 6000), [x1, y0] = mp(3300, 9000); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  g.fillStyle = '#A8D5A2'; { const [x0, y1] = mp(TM[0], TM[1]), [x1, y0] = mp(TM[2], TM[3]); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
   for (const w of D.walls) { const hz = w.a[1] === w.b[1], t = w.t / 2;
     const rect = (u0, u1) => { const [x0, y1] = hz ? mp(u0, w.a[1] - t) : mp(w.a[0] - t, u0), [x1, y0] = hz ? mp(u1, w.a[1] + t) : mp(w.a[0] + t, u1);
       g.fillRect(x0, y0, Math.max(1.5, x1 - x0), Math.max(1.5, y1 - y0)); };
@@ -910,11 +920,11 @@ mc.addEventListener('click', e => { const r = mc.getBoundingClientRect(); const 
   let best = 0, bd = 1e12; TOUR.forEach((t, i) => { const d = Math.hypot(t[1] - x, t[2] - y); if (d < bd) { bd = d; best = i; } }); teleport(best); });
 
 // room name
-const order = ['wctamu', 'km', 'hall', 'foyer', 'kt2', 'tamu', 'taman', 'rk', 'kt1', 'dapur', 'teras', 'halaman', 'servis'];
+const order = [...D.rooms].sort((a, b) => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1])).map(r => r.id);
 const roomsById = Object.fromEntries(D.rooms.map(r => [r.id, r]));
 let lastRoom = '';
 function roomAt(x, y) { if (y < 0) return 'Jalan';
-  for (const id of order) { const b = roomsById[id].b; if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return roomsById[id].name.replace('R. KELUARGA + MAKAN', 'R. Keluarga + makan'); }
+  for (const id of order) { if (!roomsById[id]) continue; const b = roomsById[id].b; if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return roomsById[id].name.replace('R. KELUARGA + MAKAN', 'R. Keluarga + makan'); }
   return 'Luar'; }
 
 camera.rotation.order = 'YXZ';

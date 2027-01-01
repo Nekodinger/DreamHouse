@@ -1,16 +1,20 @@
 # DreamHouse — Rumah Taman Dalam 7 × 14 m
 
-Web app pra-rancangan rumah satu lantai di lahan 7 × 14 m dengan taman dalam (courtyard) yang memisahkan zona tamu dan zona keluarga.
+Web app pra-rancangan rumah satu lantai di lahan 7 × 14 m dengan taman dalam (courtyard). Alurnya **budget dulu**: pengguna memasukkan budget, aplikasi merekomendasikan desain dan spesifikasi yang cukup, lalu semua fitur menyesuaikan desain itu.
 
-## Isi
-- **Denah** — lembar sketsa arsitektur HD (A-01 denah, A-02 tampak & pagar, A-03 potongan) dan denah berwarna full furnished, dengan zoom/geser.
-- **3D interaktif** (`3d.html`) — mode Maket (orbit, buka atap) dan mode Jelajah orang pertama (joystick/WASD, tur antarruang, peta mini, layar penuh).
-- **RAB Jakarta Selatan** — rincian per item dari persiapan, galian & pondasi sampai taman (`data/rab.json`, `downloads/*.csv`).
-- **Timelapse** (`timelapse.html`) — 9 tahap pembangunan selama ± 20 minggu dengan biaya per tahap dan kurva S.
-- **Unduh** — file DXF (AutoCAD, mm), PNG HD, CSV RAB, dan 3D offline satu file.
+## Alur
+1. **Masukkan budget** (opsi swakelola dan cadangan 10 %).
+2. **Pilih desain**: Tipe 60 (desain penuh), Tipe 45, Tipe 36 (rumah tumbuh), Tipe 27 (inti mini), masing-masing dalam spesifikasi standar, ekonomis, atau hemat.
+3. **Ringkasan, Denah, 3D, RAB, Budget & kontak, Timelapse, Unduh** semuanya mengikuti pilihan itu. Pilihan tersimpan di browser dan bisa diubah lewat chip di header.
+
+## Data
+- `data/designs.json` — ringkasan semua desain dan total RAB per spesifikasi.
+- `data/house_<tipe>.json` — geometri desain (dinding, bukaan, ruang, perabot, taman, atap) untuk 3D dan timelapse.
+- `data/rab_<tipe>_<spesifikasi>.json` — RAB Jakarta Selatan per item, per tahap, dan jadwal minggu.
+- `3d.html?d=<tipe>` dan `timelapse.html?d=<tipe>&s=<spesifikasi>&b=<budget rupiah>`.
 
 ## Menjalankan lokal
-Situs statis tanpa build. Jalankan server lokal di folder ini, misalnya `python3 -m http.server`, lalu buka `http://localhost:8000`.
+Situs statis tanpa build. Jalankan `python3 -m http.server` di folder ini, lalu buka `http://localhost:8000`.
 
 ## Catatan
-Semua gambar dan angka berstatus pra-rancangan (bukan gambar kerja). Harga satuan adalah perkiraan borongan Jakarta Selatan awal 2027; cek ulang dengan penawaran kontraktor, kondisi tapak, dan aturan PBG setempat.
+Semua gambar dan angka berstatus pra-rancangan (bukan gambar kerja). Harga satuan adalah perkiraan borongan Jakarta Selatan awal 2027. Kontak kontraktor dan toko material diambil dari sumber publik dan perlu dicek ulang; minta penawaran tertulis dari beberapa pihak sebelum memutuskan.

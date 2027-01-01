@@ -1,0 +1,39 @@
+import asyncio, json, sys
+from playwright.async_api import async_playwright
+from PIL import Image, ImageDraw, ImageFont
+W, H = 1540, 2940
+FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; FR = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+async def render(d):
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+        pg = await b.new_page(viewport={'width': W // 2, 'height': H // 2}, device_scale_factor=2)
+        await pg.goto(f'http://localhost:8765/3d.html?d={d}')
+        for i in range(60):
+            await pg.wait_for_timeout(3000)
+            if await pg.evaluate("typeof window.__plan") == 'function': break
+        await pg.evaluate(f"window.__plan({W},{H})"); await pg.wait_for_timeout(3000)
+        await pg.screenshot(path=f'/tmp/plan_{d}.png'); await b.close()
+def label(d):
+    D = json.load(open(f'/home/claude/dh/data/house_{d}.json'))
+    im = Image.open(f'/tmp/plan_{d}.png').convert('RGB').resize((W, H))
+    dr = ImageDraw.Draw(im, 'RGBA')
+    px = lambda x, y: ((x / 1000 + .35) / 7.7 * W, (14.35 - y / 1000) / 14.7 * H)
+    fb, fr = ImageFont.truetype(FB, 30), ImageFont.truetype(FR, 24)
+    lab = D['site'].get('lab', {})
+    for r in D['rooms']:
+        x, y = lab.get(r['id'], (r['x'], r['y']))
+        if r['id'] == 'halaman': x, y = 5300, 1000
+        if r['id'] == 'servis': y = (r['b'][1] + r['b'][3]) / 2 + 600
+        X, Y = px(x, y); t1 = r['name'].replace('R. KELUARGA + MAKAN', 'R. KELUARGA'); t2 = f"{r['area']:.2f} m²".replace('.', ',')
+        w = max(dr.textlength(t1, font=fb), dr.textlength(t2, font=fr)) + 24
+        dr.rounded_rectangle((X - w / 2, Y - 38, X + w / 2, Y + 38), 12, fill=(29, 29, 27, 205))
+        dr.text((X, Y - 14), t1, font=fb, fill='white', anchor='mm'); dr.text((X, Y + 18), t2, font=fr, fill=(232, 195, 158), anchor='mm')
+    bar = Image.new('RGB', (W, 120), (250, 248, 244)); bd = ImageDraw.Draw(bar)
+    bd.text((30, 36), f"DENAH BERWARNA · {D['name']}", font=ImageFont.truetype(FB, 36), fill=(23, 23, 23), anchor='lm')
+    bd.text((30, 84), 'Lahan 7 × 14 m · full furnished · tampak atas tanpa atap · sisi jalan di bawah (selatan)', font=ImageFont.truetype(FR, 24), fill=(95, 91, 85), anchor='lm')
+    out = Image.new('RGB', (W, H + 120), 'white'); out.paste(bar, (0, 0)); out.paste(im, (0, 120))
+    out.save(f'/home/claude/dh/img/A-01_Denah_Berwarna_{d}.jpg', quality=86)
+async def main():
+    for d in sys.argv[1:]:
+        await render(d); label(d); print('plan', d)
+asyncio.run(main())
