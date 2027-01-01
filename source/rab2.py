@@ -83,13 +83,13 @@ def rab(d, spec):
     km_wall = sum(2 * ((r["poly"].bounds[2] - r["poly"].bounds[0]) + (r["poly"].bounds[3] - r["poly"].bounds[1])) / 1000 for r in kms) * 1.6
     taman = next(r for r in d["rooms"] if r["id"] == "taman")["area"]
     tk = taman / 8.76
-    servis = next(r for r in d["rooms"] if r["id"] == "servis")["area"]
+    servis = next((r for r in d["rooms"] if r["id"] == "servis"), {"area": 0})["area"]
     halaman = next(r for r in d["rooms"] if r["id"] == "halaman")["area"]
     carport = next((r["area"] for r in d["rooms"] if r["id"] == "carport"), 0)
     counter = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" not in (f.get("label") or ""))
     bar = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" in (f.get("label") or ""))
     n_main = max(4, round(L / 8)); n_prak = round(L / 3)
-    weeks = 20 if d["id"] in ("t60", "l60") else max(11, round(20 * (d["area"] / 60) ** .62))
+    weeks = 20 if d["id"] == "t60" else max(11, round(20 * (d["area"] / 60) ** .62))
     nk = len(kms)
     S = [
         ("A", "Pekerjaan persiapan", 1, [
