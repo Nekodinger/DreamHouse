@@ -439,12 +439,22 @@ def kolamify(d, deck, bridge, slide_tag=None):
     return d
 
 
-kolamify(t60, (450, 5900, 2250, 7650), (2250, 6150, 3400, 6850))      # pintu geser di dinding R. keluarga (x 3400)
-kolamify(t45, (450, 5950, 2050, 7650), (2050, 6050, 2600, 6650))
-kolamify(t36, (450, 6000, 2050, 7600), (2050, 6200, 2600, 6900))
-kolamify(t27, (450, 6300, 2250, 7900), (500, 5700, 1300, 6300))      # pintu geser di dinding R. serbaguna (y 5700)
 
-DESIGNS = {d["id"]: d for d in (t60, t45, t36, t27, t20)}
+import designs_wide as WD
+INFO = dict(front_txt="GANG AKSES — SISI DEPAN 10 m MENGHADAP BARAT", north_deg=90, lot_txt="11 × 10 m",
+            tapak="Lahan 11 × 10 m; muka 10 m ke gang di barat; utara & selatan menempel tetangga")
+_Y, _R, _B = 2200, (4750, 7750, 10150), (3100, 6300)
+t60 = WD.build_wide("t60", "Tipe 60 · carport", "2 KT, carport, ruang tamu/keluarga, kolam + dek sholat, jemur terbuka",
+                    "Carport di depan; kolam beratap kaca + dek sholat diapit 2 kamar; dapur + makan di belakang membuka ke area jemur.",
+                    LW, LD, INFO, _Y, _R, _B, front_b="carport")
+t45 = WD.build_wide("t45", "Tipe 70 · 3 kamar", "3 KT, ruang tamu/keluarga, kolam + dek sholat, parkir motor",
+                    "KT utama di depan; KT A & KT B mengapit kolam beratap kaca + dek sholat; dapur + makan di belakang dekat jemur.",
+                    LW, LD, INFO, _Y, _R, _B, front_b="kt")
+t36 = WD.build_wide("t36", "Tipe 70 · tamu terpisah", "2 KT, ruang tamu terpisah + R. keluarga, kolam + dek sholat, parkir motor",
+                    "Tamu punya pintu & ruang sendiri; keluarga lewat pintu kedua; kolam + dek sholat menerangi 2 kamar; dapur dekat jemur.",
+                    LW, LD, INFO, _Y, _R, _B, front_b="tamu")
+t20 = WD.build_simple_wide("t20", "Tipe 21 · sangat sederhana", LW, LD, INFO, 3000, (2750, 4950), park_car=True, bx=7200)
+DESIGNS = {d["id"]: d for d in (t60, t45, t36, t20)}
 
 
 def finish(d):

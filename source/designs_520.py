@@ -241,6 +241,60 @@ def build(id, name, kt, desc, front, rows, dd, simple=False):
     return d
 
 
+def mk_l20():
+    """Rumah sangat sederhana 5 × 20: blok 4,85 × 5,3 m di TENGAH lahan (cahaya & udara dari depan dan belakang),
+    fondasi siap 2 lantai. Depan: R. serbaguna; belakang: KT (jendela ke gang) | dapur + KM (pintu ke taman & jemur)."""
+    import designs_wide as WD
+    depth = 5400; y0 = round((LD - depth) / 2 / 50) * 50; yk = y0 + 2500; y1 = y0 + depth
+    xk, xm, ym = 2600, 3450, yk + 1600
+    lw = WD.lot_walls(LW, LD, y1, (LW - 1700, LW - 300), start=y0)
+    for w in lw:
+        if w["id"] == "W-kiri": w["openings"] = [win(y0 + 700, yk - 700, 1000, 2300, "JG1")]
+    walls = lw + [
+        W("W-depan", (150, y0), (4850, y0), "house", [win(500, 1600, tag="J1"), door(1900, 2700, +1, tag="P1"), win(3300, 4300, tag="J2")]),
+        W("W-sb-blk", (150, yk), (4850, yk), "house", [door(1750, 2500, +1, hinge="e", tag="P4"), door(xk + 80, xm - 80, +1, tag="P3")]),
+        W("W-kt-dapur", (xk, yk), (xk, y1)),
+        W("W-km-dapur", (xm, yk), (xm, ym), "house", [door(yk + 700, ym - 80, -1, head=2100, tag="P5")]),
+        W("W-km-blk", (xm, ym), (4850, ym)),
+        W("W-belakang", (150, y1), (4850, y1), "house", [win(500, 1700, tag="J4"), door(xk + 150, xk + 900, +1, tag="P6"), win(3300, 4500, 1100, 2200, "J6")]),
+    ]
+    rooms = [
+        R("halaman", "HALAMAN DEPAN + PARKIR", "luar", box(150, 150, 4850, y0 - 900), -300, "Publik – parkir motor, taman depan, cahaya"),
+        R("teras", "TERAS", "publik", box(150, y0 - 900, 4850, y0), -150, "Publik – pintu utama"),
+        R("rk", "R. SERBAGUNA", "semi", box(75, y0, XE, yk), 0, "Tamu & keluarga – jendela depan & gang"),
+        R("kt1", "KAMAR TIDUR", "privat", box(75, yk, xk, y1), 0, "Privat – dari serbaguna; pojok sholat"),
+        R("km", "KM/WC", "servis", box(xm, yk, XE, ym), -30, "Keluarga – dari dapur"),
+        R("dapur", "DAPUR", "servis", box(xk, yk, XE, y1).difference(box(xm, yk, XE, ym)), 0, "Keluarga – pintu belakang ke taman & jemur"),
+        R("taman", "TAMAN & JEMUR", "taman", box(150, y1, 4850, LD - 150), -200, "Keluarga – cahaya & udara belakang; cadangan tambah ruang"),
+    ]
+    furn = [
+        F("table", 700, y0 + 900, 900, 600, 330, None, "meja lesehan"),
+        F("bed", 150, y1 - 2075, 1600, 2000, 450, "s", "1600x2000"),
+        F("wardrobe", 1800, y1 - 630, 700, 550, 2100, "s"),
+        F("prayer", 1800, yk + 850, 650, 1050, 20, "w", "pojok sholat"),
+        F("toilet", XE - 75 - 600, ym - 455, 600, 380, 400, "w"), F("sink", xm + 100, yk + 100, 450, 400, 850, "n"),
+        F("shower", XE - 75 - 600, yk + 75, 600, 700, 20, None, "shower"),
+        F("counter", xm + 100, y1 - 675, XE - 75 - xm - 100, 600, 850, "s", "meja dapur"),
+        F("fridge", XE - 75 - 600, yk - 725, 600, 650, 1700, "s", "kulkas"),
+        F("washer", 4100, y1 + 200, 600, 600, 850, "n", "mesin cuci"),
+        F("tank", 150, LD - 1050, 900, 900, 1100, None, "tandon 550 L"),
+    ]
+    d = dict(id="l20", name="Tipe 26 · sangat sederhana", area=0, kt="1 KT + pojok sholat, ruang serbaguna, dapur + KM, parkir motor",
+             desc="Rumah inti paling hemat (< Rp 200 jt): blok di tengah lahan sehingga cahaya & udara masuk dari depan, belakang dan jendela gang; "
+                  "fondasi footplat + sloof + kolom 20/20 sudah disiapkan untuk lantai 2.",
+             walls=walls, rooms=rooms, furn=furn,
+             garden=dict(tree=(4350, LD - 900, 450), pond=[(2000, LD - 1100), (2800, LD - 1100), (2800, LD - 650), (2000, LD - 650)],
+                         stones=[], shrubs=[(700, y0 - 1400, 160)], gravel=[3000, LD - 800, 3700, LD - 300], sr=(3300, 700)),
+             site=gang_site(floors=[[75, y0, XE, y1]], taman=[150, y1 + 75, 4850, LD - 150], build_end=y1, simple=True, siap2=True,
+                            rear=dict(y0=y1 + 75, kind="taman", label="taman & jemur"), yards=[], teras=[150, 4850],
+                            motors=[1150, 1950], gables=[gable(y0 - 1000, yk + 150), gable(yk - 150, y1 + 400)], flats=[], ceilings=[[75, y0, XE, y1]],
+                            accent=[1800, 2800], kisi=[3100, 4400], pots=[], rugs=[[300, y0 + 300, 2600, yk - 300]],
+                            tour=[['Gang', 2500, -3600, 0, 0], ['Teras', 2300, y0 - 450, 0, 0.05], ['R. Serbaguna', 3500, y0 + 300, 0, -0.15],
+                                  ['Kamar tidur', 2200, yk + 300, 180, -0.2], ['Dapur', 3200, yk + 300, 0, -0.2], ['Taman & jemur', 2500, LD - 400, 180, -0.15]],
+                            grid_x=[0, xk, xm, LW], grid_y=[0, y0 - 900, y0, yk, ym, y1, LD], lab={}))
+    return d
+
+
 DESIGNS = {d["id"]: d for d in (
     build("l60", "Tipe 80 · tamu terpisah", "2 KT + R. keluarga, foyer keluarga, WC tamu, kolam + tempat sholat",
           "Tamu berhenti di ruang tamu depan (pintu sendiri + WC tamu); keluarga lewat foyer. Kolam berdek sholat beratap kaca menerangi 2 kamar.",
@@ -254,9 +308,7 @@ DESIGNS = {d["id"]: d for d in (
     build("l27", "Tipe 80 · 2 kamar lapang", "2 KT lapang, ruang depan luas, kolam + tempat sholat",
           "Paling sederhana: 2 kamar lapang mengapit kolam berdek sholat; ruang depan luas; dapur + makan lega di belakang.",
           ("living", 5900), [("ktu", 3300), ("kolam", 2700), ("kta", 3000)], 3100),
-    build("l20", "Tipe 30 · sangat sederhana", "1 KT, ruang serbaguna, dapur + KM, pojok sholat",
-          "Rumah inti paling hemat (target < Rp 200 jt): ruang serbaguna, 1 kamar dengan pojok sholat, dapur + KM di belakang; lahan belakang jadi cadangan tambah kamar.",
-          ("living", 4600), [("ktu", 2600)], 2100, simple=True),
+    mk_l20(),
 )}
 
 

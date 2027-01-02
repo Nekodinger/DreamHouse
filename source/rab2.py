@@ -1,3 +1,4 @@
+import math
 """RAB per desain (t60/t45/t36/t27) x spesifikasi (standar/ekonomis/hemat) — Joglo, Kembangan, Jakarta Barat, awal 2027.
 Volume dihitung dari geometri desain (designs.py). Harga satuan all-in (material + upah).
 """
@@ -17,6 +18,8 @@ ACUAN = [
     dict(k="Bata merah", v="± Rp 1.000/biji"),
     dict(k="Pasir cor", v="± Rp 1,3 jt per colt"),
     dict(k="Semen Gresik MU-301 40 kg (Mar 2026)", v="Rp 60.400/sak"),
+    dict(k="Semen Tiga Roda 50 kg · besi beton ulir 10 mm (Jakarta, Mei 2026)", v="± Rp 68.000/sak · ± Rp 12.800/kg"),
+    dict(k="Patokan borongan rumah 1 lantai Jakarta (awal 2026)", v="± Rp 4,5 jt/m² bangunan (material standar + upah); RAB ini juga menghitung pagar, langsir, drainase, perabot, fondasi siap 2 lantai (rumah sederhana), jasa kontraktor & cadangan"),
     dict(k="UMP DKI Jakarta 2026", v="Rp 5.729.876/bulan"),
     dict(k="Kondisi tapak", v="Kaveling di belakang ruko, akses dari barat lewat gang → ada biaya langsir material"),
 ]
@@ -89,6 +92,9 @@ def rab(d, spec):
     counter = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" not in (f.get("label") or ""))
     bar = sum(max(f["w"], f["d"]) / 1000 for f in d["furn"] if f["k"] == "counter" and "bar" in (f.get("label") or ""))
     n_main = max(4, round(L / 8)); n_prak = round(L / 3)
+    if st.get("siap2"):   # grid kolom struktur untuk lantai 2: jarak maks ± 3,5 m
+        fx0 = min(f[0] for f in st["floors"]); fx1 = max(f[2] for f in st["floors"]); fy0 = min(f[1] for f in st["floors"]); fy1 = max(f[3] for f in st["floors"])
+        n_main = (math.ceil((fx1 - fx0) / 3500) + 1) * (math.ceil((fy1 - fy0) / 3500) + 1); n_prak = max(0, n_prak - n_main // 2)
     weeks = 20 if d["id"] == "t60" else max(11, round(20 * (d["area"] / 60) ** .62))
     nk = len(kms)
     S = [
@@ -106,13 +112,15 @@ def rab(d, spec):
             ("Urugan pasir bawah pondasi t = 5 cm", round(L * .03, 1), "m³", 480_000),
             ("Aanstamping batu kosong t = 15 cm", round(L * .09, 1), "m³", 700_000),
             ("Pondasi batu kali 1:4 (30/50 × 60)", round(L * .24, 1), "m³", 1_250_000),
-            ("Pondasi footplat 60×60 di titik kolom utama", 0 if st.get("simple") else n_main, "titik", 1_100_000),
+            ("Pondasi footplat 100×100 t 30 cm di tiap kolom (SIAP 2 LANTAI)" if st.get("siap2") else "Pondasi footplat 60×60 di titik kolom utama",
+             n_main if st.get("siap2") else (0 if st.get("simple") else n_main), "titik", 2_100_000 if st.get("siap2") else 1_100_000),
             ("Urugan tanah kembali & pemadatan", round(L * .16, 1), "m³", 90_000),
             ("Urugan tanah merah peninggian lantai t = 30 cm", round(floor_in * .3, 1), "m³", 300_000),
         ]),
         ("C", "Struktur beton bertulang (K-225)", 3, [
-            ("Sloof 15/20", round(L * .03, 2), "m³", 5_000_000),
-            (f"Kolom utama 15/15 ({n_main} titik)", round(n_main * 3.5 * .0225, 2), "m³", 5_500_000),
+            ("Sloof 20/30 (siap 2 lantai)" if st.get("siap2") else "Sloof 15/20", round(L * (.06 if st.get("siap2") else .03), 2), "m³", 5_000_000),
+            (f"Kolom utama 20/20 4D13 + stek tulangan ke lantai 2 ({n_main} titik)" if st.get("siap2") else f"Kolom utama 15/15 ({n_main} titik)",
+             round(n_main * 3.5 * (.04 if st.get("siap2") else .0225), 2), "m³", 6_200_000 if st.get("siap2") else 5_500_000),
             ("Kolom praktis 13/13", round(n_prak * 3.5 * .0169, 2), "m³", 5_200_000),
             ("Ring balok 15/20", round(L * .03, 2), "m³", 5_200_000),
             ("Plat dak beton t = 10 cm", round(flat - sky, 1), "m²", 950_000),
@@ -178,9 +186,11 @@ def rab(d, spec):
         ("L", "Pagar & halaman", 8, [
             ("Pagar depan h 1,8 m (pondasi, pilar, kisi komposit, pintu geser)", round((LW - 300) / 1000, 1), "m'", 2_400_000),
         ] + ([] if spec == "hemat" else [("Pagar belakang bata plester h 2,2 m + roster", round((LW - 300) / 1000, 1), "m'", 1_400_000)]) + [
-            ("Paving halaman depan" + (" & rabat halaman belakang" if st["rear"]["kind"] == "servis" else ""), round(halaman + (servis if st["rear"]["kind"] == "servis" else 0), 1), "m²", 200_000),
+            ("Paving jalur masuk & parkir (sisa halaman: tanah + rumput)" if st.get("simple") else "Paving halaman depan" + (" & rabat halaman belakang" if st["rear"]["kind"] == "servis" else ""),
+             round(min(halaman, 12) if st.get("simple") else halaman + (servis if st["rear"]["kind"] == "servis" else 0), 1), "m²", 200_000),
         ] + ([("Urugan, rumput & jalur setapak lahan tumbuh", round(servis, 1), "m²", 55_000)] if st["rear"]["kind"] != "servis" else [])
           + ([("Carport: rabat beton bertulang t = 10 cm + nat", round(carport, 1), "m²", 260_000)] if carport else [])),
+        ("M", "Taman & jemur sederhana", 8, [("Rumput gajah mini, tanaman pagar & tiang jemuran", 1, "ls", 1_600_000)]) if st.get("simple") else
         ("M", "Kolam ikan & tempat sholat" if st.get("kolam") else "Taman dalam", 8, ([
             ("Kolam ikan beton bertulang d 80 cm + waterproofing", round(taman * .85, 1), "m²", 1_150_000),
             ("Filter biologis + pompa sirkulasi + UV + overflow ke resapan", 1, "ls", 4_200_000),
@@ -195,8 +205,7 @@ def rab(d, spec):
             ("Koral & batu pijak", 1, "ls", round(1_300_000 * tk, -4)),
         ])),
         ] + ([("P", "Drainase & air hujan", 2, [
-            ("Talang + pipa tegak PVC 3\" ke bak kontrol", round(2 * (yb_(d) - 1200) / 1000 * .6 + 4, 1), "m'", 120_000),
-            ("Bak kontrol 40×40 + tutup", 3, "unit", 550_000),
+            ("Bak kontrol 40×40 + tutup (sambungan talang & air bekas)", 3, "unit", 550_000),
             ("Saringan lemak sederhana di bawah sink dapur", 1, "unit", 450_000),
             ("Saluran tepi halaman depan + grill ke saluran gang", round((LW - 300) / 1000, 1), "m'", 300_000),
         ])] if st.get("simple") else []) + ([("P", "Drainase & air hujan", 2, [
@@ -340,4 +349,4 @@ if __name__ == "__main__":
         old = []
     for s in old: s.setdefault("lot", "1110")
     allv = summary + old if LOT == "520" else old + summary
-    json.dump(dict(specs=SPECS, lots={"520": "5 × 20 m", "1110": "11 × 10 m"}, designs=allv), open(f"{out}/designs.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(dict(specs=SPECS, lots={"520": "5 × 20 m", "1110": "11 × 10 m", "7592": "7,5 × 9,2 m"}, designs=allv), open(f"{out}/designs.json", "w"), ensure_ascii=False, indent=1)

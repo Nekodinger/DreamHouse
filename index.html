@@ -218,6 +218,7 @@ body.ready.gate #gate{display:block}
     <span class="lbl">Ukuran lahan</span>
     <button data-l="520" role="radio" class="on"><b>5 × 20 m</b><small>muka 5 m ke selatan · gang 1 m di barat</small></button>
     <button data-l="1110" role="radio"><b>11 × 10 m</b><small>muka 10 m ke gang di barat</small></button>
+    <button data-l="7592" role="radio"><b>7,5 × 9,2 m</b><small>muka 7,5 m ke jalan · kiri-kanan tetangga</small></button>
   </div>
   <div class="bin">
     <div class="bbox">
@@ -373,6 +374,11 @@ const LT = {
     note: 'Lahan 5 × 20 m: muka rumah 5 m menghadap selatan, memanjang 20 m ke utara; gang 1 m di sisi barat (dinding barat berjendela), sisi timur menempel tetangga. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.',
     wa: 'lahan 5×20 m, muka 5 m ke selatan, gang 1 m di sisi barat',
     warn: 'kaveling 5 × 20 m (muka 5 m menghadap selatan, memanjang 20 m ke utara) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru — hasil bagi dua lahan 11 × 20 m setelah disisihkan <b>gang 1 m di sisi barat</b>. Dinding barat berbatasan gang sehingga diberi jendela (pakai kaca buram/teralis untuk privasi); dinding timur menempel tetangga tanpa jendela, jadi semua kamar ditaruh di sisi barat dan lorong di sisi timur. Bangunan dibuat hampir memenuhi lahan; di tengah ada kolam ikan beratap kaca dengan dek kayu tempat sholat yang menerangi dua kamar, dan area jemur kecil di belakang dapur. Gang 1 m hanya muat motor & gerobak, jadi material dilangsir manual (sudah masuk RAB) dan mobil tidak bisa parkir di kaveling. Cek: status gang (jalan bersama/umum) dan izin membuka jendela ke gang, status dinding batas timur, KDB/GSB setempat, saluran air di gang, posisi meteran PLN/PAM, dan daya dukung tanah.' },
+  '7592': { s: '7,5×9,2', lahan: 'lahan 7,5 × 9,2 m', park: 'bangunan + parkir motor',
+    desc: ' Kolam ikan beratap kaca + dek sholat di tengah diapit dua kamar; dapur di belakang membuka ke area jemur terbuka; tamu berhenti di ruang depan.',
+    note: 'Lahan 7,5 × 9,2 m: muka 7,5 m ke jalan/gang (asumsi), kiri-kanan menempel tembok tetangga sehingga cahaya & udara diambil dari depan, kolam beratap kaca di tengah dan area jemur di belakang.',
+    wa: 'lahan 7,5×9,2 m, muka 7,5 m, kiri-kanan menempel tetangga',
+    warn: 'kaveling <b>7,5 × 9,2 m</b> di Joglo, Kembangan, Jakarta Barat. Diasumsikan muka 7,5 m menghadap jalan/gang dan sisi kiri-kanan menempel tembok tetangga (tanpa jendela samping), jadi semua desain mengambil cahaya dari depan, dari kolam beratap kaca di tengah, dan dari area jemur terbuka di belakang. Cek: arah hadap & lebar akses (muat mobil atau motor saja), status tembok batas tetangga, KDB/GSB, saluran air depan, posisi meteran PLN/PAM, dan daya dukung tanah.' },
   '1110': { s: '11×10', lahan: 'lahan 11 × 10 m', park: 'bangunan + carport',
     desc: ' Tamu cukup sampai ruang depan; kolam beratap kaca + dek sholat di tengah memberi cahaya dan udara; dapur dekat halaman belakang/jemur.',
     note: 'Lahan 11 × 10 m: muka rumah 10 m menghadap gang di barat, kedalaman 11 m. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.',
@@ -403,11 +409,11 @@ function recommend(s) {
   const d = DS.designs.reduce((a, x) => costOf(x, 'hemat', s) < costOf(a, 'hemat', s) ? x : a); return { d: d.id, sp: 'hemat', c: costOf(d, 'hemat', s), fit: false };
 }
 const D_ = id => ALL.find(d => d.id === id);
-const COMFORT = d => { const simple = /sederhana/.test(d.name), L5 = (d.lot || '1110') === '520'; const C = [
-  ['Cahaya siang & malam', simple ? [L5 ? 'Jendela depan + jendela ke gang di barat menerangi ruang depan dan kamar.' : 'Jendela depan dan jendela samping ke parkir menerangi ruang serbaguna dan kamar.', 'Pojok sholat di kamar, dekat jendela.', 'Malam: 1 lampu LED per ruang + lampu teras; hemat listrik.'] :
+const COMFORT = d => { const simple = /sederhana/.test(d.name), L5 = (d.lot || '1110') === '520', L7 = d.lot === '7592'; const C = [
+  ['Cahaya siang & malam', simple ? ['Rumah di tengah lahan: tiap ruang punya jendela depan DAN belakang, jadi cahaya & angin masuk dua arah walau kiri-kanan tembok tetangga.', 'Pojok sholat di kamar; fondasi footplat + sloof 20/30 + kolom 20/20 dengan stek tulangan sudah siap untuk lantai 2.', 'Malam: 1 lampu LED per ruang + lampu teras; hemat listrik.'] :
     ['Atap kaca di atas kolam memasukkan cahaya siang ke 2 kamar di kiri-kanannya lewat dinding kaca, jadi siang tidak perlu lampu.', 'Kaca laminated low-E + tirai bambu/shade net di bawahnya supaya silau & panas berkurang.', 'Malam: downlight hangat tiap ruang, lampu dinding di lorong & teras, sorot fasad, lampu bawah air kolam dan lampu dek sholat (coba tombol 💡 Lampu di 3D).']],
   ['Aliran udara & suhu', simple ? ['Udara masuk dari pintu/jendela depan dan jendela gang, keluar lewat jendela & pintu belakang dapur (ventilasi silang).', 'Roster di atas pintu belakang untuk buang panas.'] :
-    [L5 ? 'Udara masuk dari depan & jendela gang (barat, searah angin musim barat), mengalir lewat lorong ke kolam.' : 'Muka rumah menghadap barat: udara masuk dari teras & jendela depan (searah angin musim barat) lalu mengalir ke kolam di tengah.', 'Di kolam udara panas naik dan keluar lewat louvre di tepi atap kaca (efek cerobong); air kolam ikut mendinginkan udara.', L5 ? 'Atap pelana + insulasi foil dan plafon menahan panas; dinding timur menempel tetangga sehingga terlindung matahari pagi.' : 'Fasad barat kena panas sore: teras, tritisan & kisi kayu di depan jendela; atap pelana + insulasi foil.']],
+    [L5 ? 'Udara masuk dari depan & jendela gang (barat, searah angin musim barat), mengalir lewat lorong ke kolam.' : L7 ? 'Udara masuk dari teras & jendela depan, mengalir ke kolam di tengah lalu ke dapur & area jemur terbuka di belakang (ventilasi silang depan–belakang).' : 'Muka rumah menghadap barat: udara masuk dari teras & jendela depan (searah angin musim barat) lalu mengalir ke kolam di tengah dan area jemur terbuka.', 'Di kolam udara panas naik dan keluar lewat louvre di tepi atap kaca (efek cerobong); air kolam ikut mendinginkan udara.', L5 ? 'Atap pelana + insulasi foil dan plafon menahan panas; dinding timur menempel tetangga sehingga terlindung matahari pagi.' : L7 ? 'Atap pelana + insulasi foil; kiri-kanan menempel tetangga sehingga dinding samping tidak kena matahari langsung.' : 'Fasad barat kena panas sore: teras, tritisan & kisi kayu di depan jendela; atap pelana + insulasi foil.']],
   ['Dapur & posisi tamu', ['Dapur paling belakang: asap & panas langsung keluar lewat jendela di atas meja dapur dan pintu ke area jemur; tambahkan cooker hood.',
     (d.id === 'l60' || d.id === 't60') ? 'Tamu punya pintu sendiri, ruang tamu & WC tamu di depan; keluarga masuk lewat foyer, jadi tamu tidak melihat area keluarga.' : L5 ? 'Tamu cukup sampai ruang depan; kamar & kolam ada di balik lorong sehingga privasi keluarga terjaga.' : 'Tamu cukup sampai ruang depan; kamar & kolam ada di bagian dalam sehingga privasi keluarga terjaga.']],
   ['Saluran air & hujan deras', ['Air hujan: talang di kedua sisi atap → bak kontrol → 2 sumur resapan; kelebihannya ke saluran gang lewat U-ditch + grill.', 'Air bekas (KM, cuci piring lewat grease trap, mesin cuci) → bak kontrol → saluran depan; air kotor kloset → septic biotech di depan (mudah disedot dari gang).',
@@ -471,7 +477,7 @@ async function applySel() {
   $('h-title').textContent = `Rumah Taman Dalam · ${nm}`;
   $('h-desc').textContent = d.desc + LT[LOT].desc;
   $('h-img').src = `img/R-front_${d.id}.jpg`;
-  $('facts').innerHTML = [[`${LOT === '520' ? 100 : 110} m²`, LT[LOT].lahan], [`± ${d.area} m²`, LT[LOT].park], [`${tam.area.toLocaleString('id-ID')} m²`, tam.name.toLowerCase()],
+  $('facts').innerHTML = [[`${{ '520': 100, '1110': 110, '7592': 69 }[LOT]} m²`, LT[LOT].lahan], [`± ${d.area} m²`, LT[LOT].park], [`${tam.area.toLocaleString('id-ID')} m²`, tam.name.toLowerCase()],
     [jt(total), `RAB ${SPN[sp].toLowerCase()} (Jakbar)`], [`${RAB.minggu} minggu`, 'perkiraan pembangunan'], [d.kt.split(',')[0], d.kt.split(',').slice(1).join(',') || 'dapur, KM']]
     .map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('h-bud').innerHTML = ok ? `<b style="color:var(--g)">✓ Budget ${jt(SEL.b * 1e6)} cukup sampai rumah selesai</b> · perkiraan ${jt(total)}, sisa ${jt(SEL.b * 1e6 - total)}${SEL.swa ? ' (swakelola)' : ''}.`

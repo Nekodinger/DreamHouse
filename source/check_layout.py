@@ -58,7 +58,9 @@ def check(d, verbose=True):
     comps = list(getattr(free, "geoms", [free]))
     g = [o for w in d["walls"] for o in w["openings"] if o["type"] == "gate"][0]
     start = Point((g["s"] + g["e"]) / 2, 300)
-    main = min(comps, key=lambda g: g.distance(start))
+    gz = box(g["s"], 0, g["e"], 600)
+    near = [c for c in comps if c.intersects(gz)]
+    main = max(near, key=lambda c: c.area) if near else min(comps, key=lambda c: c.distance(start))
     probs = []
     for r in d["rooms"]:
         if r["id"] in ("halaman", "carport"): continue

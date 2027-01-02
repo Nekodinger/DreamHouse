@@ -1,6 +1,6 @@
 # DreamHouse — Rumah Taman Dalam 5 × 20 m / 11 × 10 m
 
-Web app pra-rancangan rumah satu lantai dengan dua pilihan lahan: **5 × 20 m** (default; muka 5 m ke selatan, gang 1 m di sisi barat) atau **11 × 10 m**. Alurnya **budget dulu**: pengguna memilih ukuran lahan, memasukkan budget, aplikasi merekomendasikan desain dan spesifikasi yang cukup, lalu semua fitur menyesuaikan desain itu.
+Web app pra-rancangan rumah satu lantai dengan tiga pilihan lahan: **5 × 20 m** (default; muka 5 m ke selatan, gang 1 m di sisi barat), **11 × 10 m**, atau **7,5 × 9,2 m**. Alurnya **budget dulu**: pengguna memilih ukuran lahan, memasukkan budget, aplikasi merekomendasikan desain dan spesifikasi yang cukup, lalu semua fitur menyesuaikan desain itu.
 
 ## Alur
 1. **Masukkan budget** (opsi swakelola dan cadangan 10 %).
@@ -25,3 +25,6 @@ Semua gambar dan angka berstatus pra-rancangan (bukan gambar kerja). Lokasi: Jog
 - Pencahayaan siang memakai HDRI *Venice Sunset* (Poly Haven, CC0); tekstur kayu dek & karbon jok dari repo contoh three.js.
 - Motor skuter & mobil dibuat dengan geometri prosedural (profil diekstrusi + dihaluskan) dan cat clearcoat.
 - Lembar **U-01 Utilitas**: air hujan, air bekas, air kotor, aliran udara & cahaya siang.
+
+### Lahan lebar (11 × 10 & 7,5 × 9,2)
+Pola: ruang depan → KT A | kolam ikan beratap kaca + dek sholat + jalur | KT B → dapur + KM, pintu ke area jemur terbuka. Rumah sangat sederhana (< Rp 200 jt) di tengah lahan dengan fondasi siap 2 lantai.
