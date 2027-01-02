@@ -65,7 +65,7 @@ def rab(d, spec):
     roof_area = sum((r["x1"] - r["x0"]) / 1000 * (r["y1"] - r["y0"]) / 1000 / math.cos(math.radians(30)) for r in st["gables"])
     flat = sum((f["x1"] - f["x0"]) * (f["y1"] - f["y0"]) / 1e6 for f in st["flats"])
     sky = sum((f["sky"][2] - f["sky"][0]) * (f["sky"][3] - f["sky"][1]) / 1e6 for f in st["flats"] if f.get("sky"))
-    if spec == "hemat": sky = 0
+    if spec == "hemat": sky = sum((f["sky"][2] - f["sky"][0]) * (f["sky"][3] - f["sky"][1]) / 1e6 for f in st["flats"] if f.get("sky") and f.get("kolam"))
     floor_in = sum((f[2] - f[0]) * (f[3] - f[1]) / 1e6 for f in st["floors"])
     ceil = sum((c[2] - c[0]) * (c[3] - c[1]) / 1e6 for c in st["ceilings"]) + 6.7 * 1.1
     if spec == "hemat": ceil *= .7
@@ -95,7 +95,7 @@ def rab(d, spec):
         ("A", "Pekerjaan persiapan", 1, [
             ("Pembersihan lahan & pengukuran/pematokan", round(LW * LD / 1e6), "m²", 25_000),
             ("Bouwplank (papan patok)", round(2 * (LW / 1000 + (BE - 2500) / 1000) + 4), "m'", 75_000),
-            ("Gudang material & direksi keet sementara", 1, "ls", 3_000_000 if weeks > 14 else 2_000_000),
+            ("Gudang material & direksi keet sementara", 1, "ls", 800_000 if st.get("simple") else (3_000_000 if weeks > 14 else 2_000_000)),
             ("Pagar seng proyek sisi gang", round(LW / 1000, 1), "m'", 350_000),
             (f"Air & listrik kerja ± {math.ceil(weeks / 4.3)} bulan", 1, "ls", round(3_000_000 * weeks / 20, -4)),
             ("Mobilisasi, angkut material gang & buang puing", 1, "ls", round(4_000_000 * (.6 + .4 * d["area"] / 60), -4)),
@@ -106,7 +106,7 @@ def rab(d, spec):
             ("Urugan pasir bawah pondasi t = 5 cm", round(L * .03, 1), "m³", 480_000),
             ("Aanstamping batu kosong t = 15 cm", round(L * .09, 1), "m³", 700_000),
             ("Pondasi batu kali 1:4 (30/50 × 60)", round(L * .24, 1), "m³", 1_250_000),
-            ("Pondasi footplat 60×60 di titik kolom utama", n_main, "titik", 1_100_000),
+            ("Pondasi footplat 60×60 di titik kolom utama", 0 if st.get("simple") else n_main, "titik", 1_100_000),
             ("Urugan tanah kembali & pemadatan", round(L * .16, 1), "m³", 90_000),
             ("Urugan tanah merah peninggian lantai t = 30 cm", round(floor_in * .3, 1), "m³", 300_000),
         ]),
@@ -129,7 +129,7 @@ def rab(d, spec):
             ("Insulasi aluminium foil + glasswool", round(roof_area, 1), "m²", 80_000),
             ("Lisplang GRC + finishing", round(sum(2 * (r["x1"] - r["x0"]) / 1000 for r in st["gables"]), 1), "m'", 120_000),
             ("Talang & pipa air hujan", 1, "ls", round(1_900_000 * len(st["gables"]), -4)),
-        ] + ([("Skylight kaca tempered/laminated + rangka", round(sky, 1), "m²", 1_300_000)] if sky else [])),
+        ] + ([("Atap kaca laminated 6+6 mm low-E + rangka hollow galvanis + louvre ventilasi" if st.get("kolam") else "Skylight kaca tempered/laminated + rangka", round(sky, 1), "m²", 1_450_000 if st.get("kolam") else 1_300_000)] if sky else [])),
         ("H", "Kusen, pintu & jendela", 5, [r for r in [
             ("P1 pintu utama 2 daun kayu engineered + kusen" if p1_two else "P1 pintu utama kayu engineered + kusen", n_p1, "unit", 6_500_000 if p1_two else 4_200_000),
             ("P2 pintu keluarga kayu", n_p2, "unit", 3_500_000),
@@ -181,12 +181,32 @@ def rab(d, spec):
             ("Paving halaman depan" + (" & rabat halaman belakang" if st["rear"]["kind"] == "servis" else ""), round(halaman + (servis if st["rear"]["kind"] == "servis" else 0), 1), "m²", 200_000),
         ] + ([("Urugan, rumput & jalur setapak lahan tumbuh", round(servis, 1), "m²", 55_000)] if st["rear"]["kind"] != "servis" else [])
           + ([("Carport: rabat beton bertulang t = 10 cm + nat", round(carport, 1), "m²", 260_000)] if carport else [])),
-        ("M", "Taman dalam", 8, [
+        ("M", "Kolam ikan & tempat sholat" if st.get("kolam") else "Taman dalam", 8, ([
+            ("Kolam ikan beton bertulang d 80 cm + waterproofing", round(taman * .85, 1), "m²", 1_150_000),
+            ("Filter biologis + pompa sirkulasi + UV + overflow ke resapan", 1, "ls", 4_200_000),
+            ("Dek kayu bengkirai tempat sholat + tiang besi galvanis + jembatan", round(DK_area(d), 1), "m²", 1_650_000),
+            ("Rak mukena/Al-Qur'an + sajadah + lampu dek", 1, "ls", 1_200_000),
+            ("Tanaman tepi kolam, koral & batu kali", 1, "ls", 1_800_000),
+            ("Ikan koi/nila hias starter", 1, "ls", 600_000),
+        ] if st.get("kolam") else [
             ("Tanah taman, rumput, pohon & tanaman", 1, "ls", round(4_800_000 * tk, -4)),
             ("Kolam kecil + pompa sirkulasi", 1, "ls", round(3_800_000 * (.7 + .3 * tk), -4)),
             ("Vertical garden + irigasi tetes", 1, "ls", round(3_200_000 * (TM_len(st) / 2.7), -4)),
             ("Koral & batu pijak", 1, "ls", round(1_300_000 * tk, -4)),
-        ]),
+        ])),
+        ] + ([("P", "Drainase & air hujan", 2, [
+            ("Talang + pipa tegak PVC 3\" ke bak kontrol", round(2 * (yb_(d) - 1200) / 1000 * .6 + 4, 1), "m'", 120_000),
+            ("Bak kontrol 40×40 + tutup", 3, "unit", 550_000),
+            ("Saringan lemak sederhana di bawah sink dapur", 1, "unit", 450_000),
+            ("Saluran tepi halaman depan + grill ke saluran gang", round((LW - 300) / 1000, 1), "m'", 300_000),
+        ])] if st.get("simple") else []) + ([("P", "Drainase & air hujan", 2, [
+            ("Talang jurai/valley galvalum + pipa tegak PVC 4\" ke bak kontrol", round(2 * (yb_(d) - 1200) / 1000 * .6 + 8, 1), "m'", 165_000),
+            ("Bak kontrol 40×40 + tutup besi (tiap belokan/pertemuan)", 5, "unit", 650_000),
+            ("Grease trap dapur (bak penangkap lemak) sebelum saluran", 1, "unit", 1_400_000),
+            ("Saluran U-ditch 20 + grill halaman depan & belakang, miring 1 % ke saluran gang", round(2 * (LW - 300) / 1000, 1), "m'", 420_000),
+            ("Pipa air bekas (cuci piring, mesin cuci, KM) PVC 3\" miring 2 % ke bak kontrol", round((yb_(d) - 2500) / 1000 + 6, 1), "m'", 95_000),
+            ("Floor drain anti-bau area jemur/cuci + teras", 3, "unit", 250_000),
+        ])] if st.get("kolam") else []) + [
         ("N", "Dapur & penyelesaian", 9, [
             ("Meja dapur beton + top granit + kabinet bawah", round(counter, 1), "m'", 2_300_000),
         ] + ([("Meja bar / makan", round(bar, 1), "m'", 2_000_000)] if bar else []) + [
@@ -197,6 +217,7 @@ def rab(d, spec):
     fac, ren = FAC[spec], RENAME.get(spec, {})
     sections, sub = [], 0
     for code, name, stg, items in S:
+        items = [it for it in items if it[1]]
         f = 1 if code == "O" else fac.get(code, 1)
         rows = [dict(u=ren.get(u, u), v=v, s=s, h=round(h * f * REG, -3), t=round(v * round(h * f * REG, -3))) for u, v, s, h in items]
         tot = sum(r["t"] for r in rows); sub += tot
@@ -242,6 +263,7 @@ def furniture_items(d, spec):
         key = (k, label); cnt[key] = cnt.get(key, 0) + q
     for f in d["furn"]:
         k, L = f["k"], (f.get("label") or "")
+        if d["site"].get("simple") and k in ("fridge", "washer"): continue   # rumah sangat sederhana: kulkas & mesin cuci bawa dari rumah lama
         if k == "sofa": add("sofa3" if max(f["w"], f["d"]) >= 1600 else "sofa2")
         elif k == "table": add("dining" if f["h"] >= 700 else "coffee")
         elif k == "stool": add("stool")
@@ -266,6 +288,17 @@ def furniture_items(d, spec):
         unit = "m" if k in ("wardrobe", "cabinet") else "unit"
         rows.append((name, q, unit, prices[i]))
     return rows
+
+
+def DK_area(d):
+    k = d["garden"].get("deck")
+    if not k: return 0
+    br = k["bridge"]
+    return ((k["x1"] - k["x0"]) * (k["y1"] - k["y0"]) + (br[2] - br[0]) * (br[3] - br[1])) / 1e6
+
+
+def yb_(d):
+    return d["site"]["build_end"]
 
 
 def TM_len(st):

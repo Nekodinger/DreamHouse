@@ -22,9 +22,13 @@ def obstacles(d, with_furn=True):
     cuts = [G.opening_rect(w, half(o), pad=20) for w in ws for o in w["openings"] if o["type"] in ("door", "slide", "gate")]
     pots = [Point(p[0], p[1]).buffer(p[2]) for p in d["site"].get("pots", [])]
     u = u.difference(unary_union(cuts))
-    parts = [u] + pots + [Polygon(d["garden"]["pond"]).buffer(60, join_style=2), Point(*d["garden"]["tree"][:2]).buffer(150)]
+    pd = Polygon(d["garden"]["pond"]).buffer(60, join_style=2)
+    dk = d["garden"].get("deck")
+    if dk:
+        pd = pd.difference(box(dk["x0"], dk["y0"], dk["x1"], dk["y1"]).union(box(*dk["bridge"]))).union(box(dk["x1"] - 480, dk["y1"] - 420, dk["x1"] - 80, dk["y1"] - 80))
+    parts = [u] + pots + [pd, Point(*d["garden"]["tree"][:2]).buffer(150)]
     if with_furn:
-        parts += [box(f["x"], f["y"], f["x"] + f["w"], f["y"] + f["d"]) for f in d["furn"] if f["k"] not in NOBLOCK | MOVABLE]
+        parts += [box(f["x"], f["y"], f["x"] + f["w"], f["y"] + f["d"]) for f in d["furn"] if f["k"] not in NOBLOCK | MOVABLE and f["h"] >= 100]
     return unary_union(parts)
 
 

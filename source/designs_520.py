@@ -85,10 +85,14 @@ def gang_site(**kw):
     return s
 
 
-def build(id, name, kt, desc, front, rows, dd, grow=None, guest=False):
+KIBLAT = 295   # arah kiblat dari Jakarta ± 295° (barat laut-barat)
+
+
+def build(id, name, kt, desc, front, rows, dd, simple=False):
     """front: ('sep', y1) tamu+WC tamu+foyer terpisah | ('living', y1) ruang depan serbaguna.
-    rows: [(kind, depth)] kind 'ktu' | 'kta' | 'rk'. Lalu DAPUR + MAKAN (dalam dd) paling belakang + KM pojok barat,
-    pintu belakang langsung ke taman & jemuran. grow: panjang lahan tumbuh setelah taman (rumah tumbuh)."""
+    rows: [(kind, depth)] kind 'ktu' | 'kta' | 'rk' | 'kolam' (kolam ikan beratap kaca + dek kayu tempat sholat,
+    diapit dua kamar yang mendapat cahaya siang dari atap kaca).
+    Lalu DAPUR + MAKAN paling belakang + KM pojok barat, pintu belakang ke area jemur & cuci."""
     y_t, y_f = 2500, front[1]
     walls = [W("W-depan", (150, y_t), (4850, y_t), "house",
                [win(400, 1500, tag="J1"), door(1800, 2700, +1, tag="P1")] +
@@ -104,7 +108,7 @@ def build(id, name, kt, desc, front, rows, dd, grow=None, guest=False):
         walls += [W("W-lorong-dpn", (XL, y_t), (XL, y_f), "house", [door(3000, 3800, +1, tag="P3")]),
                   W("W-wc-1", (2200, y_f - 1400), (2200, y_f), "house", [door(y_f - 1250, y_f - 450, -1, hinge="s", head=2100, tag="P5")]),
                   W("W-wc-2", (2200, y_f - 1400), (XL, y_f - 1400))]
-        rooms += [R("tamu", "R. TAMU", "publik", box(75, y_t, XL, y_f).difference(box(2200, y_f - 1400, XL, y_f)), 0, "Tamu – dari teras P1"),
+        rooms += [R("tamu", "R. TAMU", "publik", box(75, y_t, XL, y_f).difference(box(2200, y_f - 1400, XL, y_f)), 0, "Tamu – dari teras P1, tidak masuk area keluarga"),
                   R("wctamu", "WC TAMU", "publik", box(2200, y_f - 1400, XL, y_f), -30, "Tamu – dari ruang tamu"),
                   R("foyer", "FOYER", "semi", box(XL, y_t, XE, y_f), 0, "Keluarga – dari teras P2; P3 terkunci ke ruang tamu")]
         furn += [F("sofa", 230, 2900, 800, 1700, 800, "e", "sofa"),
@@ -113,41 +117,65 @@ def build(id, name, kt, desc, front, rows, dd, grow=None, guest=False):
         tour += [['R. Tamu', 1800, 3000, 0, -0.15], ['Foyer', 4250, 3000, 0, -0.05]]
         lab["foyer"] = (4260, y_f - 900)
     else:
-        rooms += [R("rk0", "R. TAMU/KELUARGA", "publik", box(75, y_t, XE, y_f), 0, "Semua – ruang depan serbaguna")]
-        furn += [F("sofa", 230, 2800, 800, 1700, 800, "e", "sofa"), F("table", 1400, 3550, 500, 800, 420),
-                 F("cabinet", 2300, y_f - 475, 1200, 400, 600, "s", "rak buku/TV")]
+        rooms += [R("rk0", "R. TAMU/KELUARGA", "publik", box(75, y_t, XE, y_f), 0, "Semua – ruang depan; tamu cukup sampai sini")]
+        furn += ([F("table", 700, 3500, 900, 600, 330, None, "meja lesehan")] if simple else
+                 [F("sofa", 230, 2800, 800, 1700, 800, "e", "sofa"), F("table", 1400, 3550, 500, 800, 420),
+                  F("cabinet", 2300, y_f - 475, 1200, 400, 600, "s", "rak buku/TV")])
         tour += [['Ruang depan', 3300, 2900, 0, -0.15]]
-    y = y_f; prev = "front"; nk = 0; seg_lor = None
-    for kind, dep in rows:
+    y = y_f; nk = 0; kol = None; bnds = [y_f]
+    nkta = sum(1 for k, _ in rows if k == "kta")
+    kinds = [k for k, _ in rows]
+    for ri, (kind, dep) in enumerate(rows):
         y0, y1 = y, y + dep
-        if kind in ("ktu", "kta"):
-            if prev != "rk0" or front[0] == "sep" or True:
-                walls.append(W(f"W-{kind}{y0}-dpn", (150, y0), (XL, y0)))
-            walls.append(W(f"W-lorong{y0}", (XL, y0), (XL, y1), "house", [door(y0 + 200, y0 + 1000, -1, hinge="s", tag="P4")]))
+        after_kol = ri > 0 and kinds[ri - 1] == "kolam"
+        before_kol = ri + 1 < len(kinds) and kinds[ri + 1] == "kolam"
+        glaze = [win(450, 3250, 1000, 2400, "JK")]          # kaca ke kolam (cahaya siang ke kamar)
+        if kind == "kolam":
+            kol = (y0, y1)
+            walls.append(W(f"W-kolam{y0}-dpn", (150, y0), (XL, y0), "house", glaze))
+            walls.append(W(f"W-kolam-lorong", (XL, y0), (XL, y1), "house", [slide(y0 + 250, y1 - 50)]))
+            rooms.append(R("taman", "KOLAM & TEMPAT SHOLAT", "taman", box(75, y0, XL, y1), -200,
+                           "Keluarga – dek kayu di atas kolam, atap kaca; dari lorong"))
+            rooms.append(R(f"lor{y0}", "LORONG", "semi", box(XL, y0, XE, y1), 0, "Keluarga – dinding kaca ke kolam"))
+            lab[f"lor{y0}"] = (4260, (y0 + y1) / 2)
+            tour.append(['Dek sholat', 4250, y0 + 850, 90, -0.3])
+        elif kind in ("ktu", "kta"):
+            walls.append(W(f"W-{kind}{y0}-dpn", (150, y0), (XL, y0), "house", glaze if after_kol else []))
+            dy = (y1 - 1000, y1 - 200) if before_kol else (y0 + 200, y0 + 1000)
+            walls.append(W(f"W-lorong{y0}", (XL, y0), (XL, y1), "house", [door(*dy, -1, hinge="s", tag="P4")]))
             gw.append(win(y0 + 500, y1 - 600, 900, 2300, "JG"))
             if kind == "ktu":
                 rid, nm = "kt1", "KT. UTAMA"
-                furn += [F("bed", 1250, y1 - 2150, 1600, 2000, 450, "s", "1600x2000"),
-                         F("nightstand", 780, y1 - 475, 450, 400, 500, "s"), F("nightstand", 2900, y1 - 475, 450, 400, 500, "s"),
-                         F("wardrobe", 150, y0 + 100, 600, 1100, 2100, "e")]
+                if simple:
+                    furn += [F("bed", 230, y0 + 100, 2000, 1600, 450, "e", "1600x2000", rot=True),
+                             F("wardrobe", 2300, y1 - 580, 1200, 500, 2100, "s"),
+                             F("prayer", 2350, y0 + 1100, 1100, 700, 20, "w", "pojok sholat")]
+                elif before_kol:   # kepala ranjang di dinding selatan, kaki menghadap kaca kolam
+                    furn += [F("bed", 230, y0 + 550, 2000, 1600, 450, "e", "1600x2000", rot=True),
+                             F("nightstand", 230, y0 + 100, 400, 420, 500, "e"), F("nightstand", 230, y0 + 2180, 400, 420, 500, "e"),
+                             F("wardrobe", 2300, y0 + 80, 1200, 550, 2100, "n")]
+                else:
+                    furn += [F("bed", 1250, y1 - 2150, 1600, 2000, 450, "s", "1600x2000"),
+                             F("nightstand", 780, y1 - 475, 450, 400, 500, "s"), F("nightstand", 2900, y1 - 475, 450, 400, 500, "s"),
+                             F("wardrobe", 150, y0 + 100, 600, 1100, 2100, "e")]
             else:
-                nk += 1; rid, nm = f"kt{nk + 1}", "KT. ANAK" + (f" {nk}" if sum(1 for k, _ in rows if k == "kta") > 1 else "")
+                nk += 1; rid, nm = f"kt{nk + 1}", "KT. ANAK" + (f" {nk}" if nkta > 1 else "")
                 furn += [F("bed", 150, y0 + 150, 1000, 2000, 450, "s", "1000x2000"),
                          F("desk", 1400, y0 + 100, 800, 500, 750, "n", "meja belajar"),
                          F("wardrobe", 2250, y1 - 630, 1200, 550, 2100, "s")]
-            rooms.append(R(rid, nm, "privat", box(75, y0, XL, y1), 0, "Privat – dari lorong"))
+            rooms.append(R(rid, nm, "privat", box(75, y0, XL, y1), 0, "Privat – dari lorong" + (", cahaya dari kolam" if after_kol or before_kol else "")))
             rooms.append(R(f"lor{y0}", "LORONG", "semi", box(XL, y0, XE, y1), 0, "Keluarga – jalur ke belakang"))
             lab[f"lor{y0}"] = (4260, (y0 + y1) / 2)
-            tour.append([nm.title().replace("Kt.", "KT."), 3000, y1 - 300, 180, -0.15])
+            tour.append([nm.title().replace("Kt.", "KT."), 3000, (y1 - 300) if not before_kol else (y0 + 2300), 180 if not before_kol else 0, -0.15])
         else:   # ruang keluarga selebar rumah
-            walls.append(W(f"W-rk{y0}-dpn", (150, y0), (XL, y0)))
+            walls.append(W(f"W-rk{y0}-dpn", (150, y0), (XL, y0), "house", glaze if after_kol else []))
             gw.append(win(y0 + 400, y1 - 400, 1100, 2300, "JG"))
             rooms.append(R("rk", "R. KELUARGA", "semi", box(75, y0, XE, y1), 0, "Keluarga – pusat rumah"))
             furn += [F("sofa", 230, y0 + 400, 800, 1900, 800, "e", "sofa"), F("table", 1400, y0 + 900, 500, 800, 420),
                      F("cabinet", 2600, y1 - 475, 900, 400, 600, "s", "rak TV")]
             tour.append(['R. Keluarga', 3200, y1 - 300, 180, -0.15])
-        prev = kind; y = y1
-    # dapur + makan + KM
+        y = y1; bnds.append(y1)
+    # dapur + makan + KM (paling belakang: asap & panas langsung keluar ke belakang)
     yk, yb = y, y + dd; yw = yk + 1800
     walls += [W("W-dapur-dpn", (150, yk), (XL, yk)),
               W("W-km-dapur", (1400, yk), (1400, yw), "house", [door(yk + 150, yk + 850, +1, hinge="s", head=2100, tag="P5")]),
@@ -155,63 +183,80 @@ def build(id, name, kt, desc, front, rows, dd, grow=None, guest=False):
               W("W-belakang", (150, yb), (4850, yb), "house", [win(1600, 3300, 1100, 2200, "J6"), door(4080, 4830, +1, hinge="e", tag="P6")])]
     gw.append(hwin(yk + 300, yk + 1500, "JA"))
     rooms += [R("km", "KM", "servis", box(75, yk, 1400, yw), -30, "Keluarga – dari dapur"),
-              R("dapur", "DAPUR + MAKAN", "servis", box(75, yk, XE, yb).difference(box(75, yk, 1400, yw)), 0,
-                "Keluarga – paling belakang, pintu langsung ke taman & jemuran")]
+              R("dapur", "DAPUR" if simple else "DAPUR + MAKAN", "servis", box(75, yk, XE, yb).difference(box(75, yk, 1400, yw)), 0,
+                "Keluarga – paling belakang, asap & panas langsung keluar; pintu ke jemur")]
     furn += [F("shower", 150, yk + 1000, 700, 725, 20, None, "shower"), F("toilet", 900, yw - 675, 380, 600, 400, "s"),
              F("sink", 150, yk + 150, 350, 450, 850, "e"),
              F("counter", 1500, yb - 675, 1900, 600, 850, "s", "meja dapur"), F("fridge", 3420, yb - 725, 620, 650, 1700, "s", "kulkas"),
-             F("table", 2200, yk + 250, 900, 650, 750, None, "meja makan"),
+             ] + ([] if simple else [F("table", 2200, yk + 250, 900, 650, 750, None, "meja makan"),
              F("stool", 2250, yk + 950, 380, 380, 650), F("stool", 2700, yk + 950, 380, 380, 650),
-             F("stool", 3130, yk + 380, 380, 380, 650)]
+             F("stool", 3130, yk + 380, 380, 380, 650)])
     tour += [['Dapur', 4250, yk + 300, 180, -0.2]]
     lab.update({"km": (780, yk + 500), "dapur": (2700, yb - 1050)})
-    # taman + jemur (satu halaman kecil di belakang dapur)
-    yt1 = LD - 150 if grow is None else yb + 75 + 2500
-    gd = yt1 - yb
-    rooms.append(R("taman", "TAMAN & JEMUR", "taman", box(150, yb, 4850, yt1), -200, "Keluarga – langsung dari dapur, jemur & cuci"))
-    if grow is not None:
-        rooms.append(R("servis", "LAHAN TUMBUH", "servis", box(150, yt1, 4850, LD - 150), -300, "Cadangan – nanti tambah kamar"))
+    # area jemur & cuci (sisa lahan belakang, secukupnya)
+    if simple:
+        yt1 = yb + 75 + 2200
+        rooms.append(R("taman", "TAMAN & JEMUR", "taman", box(150, yb, 4850, yt1), -200, "Keluarga – langsung dari dapur"))
+        rooms.append(R("servis", "CADANGAN TAMBAH KAMAR", "servis", box(150, yt1, 4850, LD - 150), -300, "Nanti – perluasan bertahap"))
+    else:
+        rooms.append(R("servis", "JEMUR & CUCI", "servis", box(150, yb, 4850, LD - 150), -300, "Keluarga – langsung dari dapur"))
     furn += [F("washer", 1300, yb + 150, 600, 600, 850, "n", "mesin cuci"),
-             F("tank", 150, yt1 - 1000, 900, 900, 1100, None, "tandon 550 L")]
-    tour += [['Taman & jemur', 2500, yt1 - 300, 180, -0.15]]
-    # atap: pelana per ± 6 m, dipotong di batas ruang
-    bnds = [y_f] + [y_f + sum(d for _, d in rows[:i + 1]) for i in range(len(rows))]
-    L = yb + 300 - 1200; n = max(1, _m.ceil(L / 6200)); cuts = [1200]
-    for i in range(1, n):
-        tgt = 1200 + L * i / n; cuts.append(min(bnds, key=lambda b: abs(b - tgt)))
-    cuts.append(yb + 300)
-    gables = [gable(cuts[i], cuts[i + 1]) for i in range(len(cuts) - 1)]
+             F("tank", 150, (yb + 1300) if simple else (LD - 1050), 900, 900, 1100, None, "tandon 550 L")]
+    tour += [['Jemur & cuci', 2500, LD - 400, 180, -0.15]]
+    # atap pelana per ± 6 m, kolam beratap kaca (dak tepi + kaca laminated, louvre di sisi)
+    def segs(a, b):
+        L = b - a; n = max(1, _m.ceil(L / 6200)); cuts = [a]
+        inner = [v for v in bnds if a + 1500 < v < b - 1500]
+        for i in range(1, n):
+            tgt = a + L * i / n; cuts.append(min(inner, key=lambda v: abs(v - tgt)) if inner else tgt)
+        return cuts + [b]
+    if kol:
+        cs = segs(1200, kol[0] + 150); cs2 = segs(kol[1] - 150, yb + 300)
+        gables = [gable(cs[i], cs[i + 1]) for i in range(len(cs) - 1)] + [gable(cs2[i], cs2[i + 1]) for i in range(len(cs2) - 1)]
+        flats = [dict(x0=150, x1=4850, y0=kol[0], y1=kol[1], z=3650, sky=[300, kol[0] + 120, 4700, kol[1] - 120], kolam=True)]
+        floors = [[75, y_t, XE, kol[0]], [XL, kol[0], XE, kol[1]], [75, kol[1], XE, yb]]
+        ceil = [[75, y_t, XE, kol[0]], [75, kol[1], XE, yb]]
+        k0, k1 = kol; m = k0 + 850
+        garden = dict(tree=(4550, LD - 450, 300), pond=[(250, k0 + 200), (3450, k0 + 200), (3450, k1 - 200), (250, k1 - 200)],
+                      deck=dict(x0=450, x1=2450, y0=k0 + 380, y1=k1 - 380, z=380, bridge=[2450, k0 + 500, 3600, k0 + 1200], kiblat=KIBLAT),
+                      stones=[], shrubs=[(300, k0 + 150, 130), (3350, k1 - 150, 130)],
+                      gravel=[150, k0 + 75, 900, k0 + 140], sr=(3300, LD - 500))
+    else:
+        cs = segs(1200, yb + 300); gables = [gable(cs[i], cs[i + 1]) for i in range(len(cs) - 1)]
+        flats, floors, ceil = [], [[75, y_t, XE, yb]], [[75, y_t, XE, yb]]
+        garden = dict(tree=(4450, yt1 - 500, 350), pond=[(3000, yt1 - 700), (3700, yt1 - 700), (3700, yt1 - 250), (3000, yt1 - 250)],
+                      stones=[], shrubs=[(2600, yt1 - 250, 140)], gravel=[2200, yt1 - 300, 2900, yt1 - 80], sr=(2500, yt1 - 500))
     walls = lot_walls(yb, yb, GATE, gw) + walls
-    d = dict(id=id, name=name, area=0, kt=kt, desc=desc, walls=walls, rooms=rooms, furn=furn,
-             garden=dict(tree=(2700, yt1 - 450, 450), pond=[(3900, yt1 - 1000), (4650, yt1 - 1000), (4650, yt1 - 450), (3900, yt1 - 450)],
-                         stones=[(3300, yt1 - 600)], shrubs=[(2300, yt1 - 250, 150), (4700, yb + 900, 150)],
-                         gravel=[1200, yt1 - 500, 2300, yt1 - 75], sr=(3300, yt1 - 300)),
-             site=gang_site(floors=[[75, y_t, XE, yb]], taman=[150, yb + 75, 4850, yt1], build_end=yb,
-                            rear=dict(y0=yt1 if grow is not None else yb + 75, kind="tumbuh" if grow is not None else "servis",
-                                      label="lahan tumbuh" if grow is not None else "taman & jemur"),
-                            yards=[[150, yt1, 4850, LD - 150, "grass"]] if grow is not None else [],
-                            gables=gables, flats=[], ceilings=[[75, y_t, XE, yb]],
+    d = dict(id=id, name=name, area=0, kt=kt, desc=desc, walls=walls, rooms=rooms, furn=furn, garden=garden,
+             site=gang_site(floors=floors, taman=[75, kol[0], XL, kol[1]] if kol else [150, yb + 75, 4850, yt1], build_end=yb,
+                            kolam=bool(kol), simple=simple,
+                            rear=dict(y0=yb + 75, kind="servis", label="jemur & cuci") if kol else dict(y0=yt1, kind="tumbuh", label="cadangan tambah kamar"),
+                            yards=[[150, yb + 75, 4850, LD - 150, "concrete"]] if kol else [[150, yt1, 4850, LD - 150, "grass"]],
+                            gables=gables, flats=flats, ceilings=ceil,
                             accent=[3700, 4850] if front[0] == "sep" else [1700, 2850], kisi=[400, 1500] if front[0] == "sep" else [3200, 4500],
-                            pots=[[1550, 2200, 150, 850], [3300 if front[0] == "sep" else 3000, 2200, 150, 800]],
-                            rugs=[[1100, 2900, 2000, 4400]], tour=tour,
+                            pots=[] if simple else [[1550, 2200, 150, 850], [3300 if front[0] == "sep" else 3000, 2200, 150, 800]],
+                            rugs=[[700, 2900, 2500, 4500]] if simple else [[1100, 2900, 2000, 4400]], tour=tour,
                             grid_x=[0, 1400, XL, LW], grid_y=sorted(set([0, 1500, y_t] + bnds + [yb, LD])),
-                            lab=lab, guest=guest))
+                            lab=lab, guest=front[0] == "sep"))
     return d
 
 
 DESIGNS = {d["id"]: d for d in (
-    build("l60", "Tipe 76 · desain penuh", "3 KT + foyer keluarga, WC tamu, parkir 2 motor",
-          "Tamu & keluarga terpisah lewat dua pintu; 3 kamar; dapur + makan paling belakang, langsung ke taman & jemuran.",
-          ("sep", 5200), [("ktu", 2900), ("rk", 2600), ("kta", 2300), ("kta", 2300)], 2700, guest=True),
-    build("l45", "Tipe 74 · 3 kamar", "3 KT, ruang depan serbaguna, parkir 2 motor",
-          "Bangunan memenuhi lahan: 3 kamar lapang berjendela ke gang; dapur + makan paling belakang menghadap taman & jemuran.",
-          ("living", 5900), [("ktu", 3200), ("kta", 2800), ("kta", 2800)], 3000),
-    build("l36", "Tipe 74 · 2 kamar + R. keluarga", "2 KT, ruang tamu + R. keluarga terpisah, parkir 2 motor",
-          "Bangunan memenuhi lahan: ruang tamu di depan, R. keluarga di tengah, 2 kamar; dapur + makan di belakang dekat jemuran.",
-          ("living", 5700), [("ktu", 3200), ("rk", 3100), ("kta", 2800)], 3000),
-    build("l27", "Tipe 43 · tumbuh", "1 KT, ruang serbaguna, parkir 2 motor",
-          "Rumah inti tahap 1: ruang depan, 1 kamar, dapur + makan; taman & jemur di belakang dapur, sisa lahan untuk tambah kamar nanti.",
-          ("living", 5500), [("ktu", 3000)], 2800, grow=True),
+    build("l60", "Tipe 80 · tamu terpisah", "2 KT + R. keluarga, foyer keluarga, WC tamu, kolam + tempat sholat",
+          "Tamu berhenti di ruang tamu depan (pintu sendiri + WC tamu); keluarga lewat foyer. Kolam berdek sholat beratap kaca menerangi 2 kamar.",
+          ("sep", 5100), [("ktu", 2900), ("kolam", 2500), ("kta", 2500), ("rk", 2500)], 2700),
+    build("l45", "Tipe 80 · 3 kamar", "3 KT, ruang depan serbaguna, kolam + tempat sholat",
+          "Tiga kamar; kolam berdek sholat beratap kaca di antara KT utama dan KT anak; dapur paling belakang.",
+          ("living", 5300), [("ktu", 2900), ("kolam", 2400), ("kta", 2500), ("kta", 2400)], 2700),
+    build("l36", "Tipe 80 · 2 kamar + R. keluarga", "2 KT, ruang tamu depan + R. keluarga belakang, kolam + tempat sholat",
+          "Ruang tamu di depan, R. keluarga dekat dapur; kolam berdek sholat beratap kaca menerangi kedua kamar.",
+          ("living", 5400), [("ktu", 2900), ("kolam", 2500), ("kta", 2600), ("rk", 2500)], 2600),
+    build("l27", "Tipe 80 · 2 kamar lapang", "2 KT lapang, ruang depan luas, kolam + tempat sholat",
+          "Paling sederhana: 2 kamar lapang mengapit kolam berdek sholat; ruang depan luas; dapur + makan lega di belakang.",
+          ("living", 5900), [("ktu", 3300), ("kolam", 2700), ("kta", 3000)], 3100),
+    build("l20", "Tipe 30 · sangat sederhana", "1 KT, ruang serbaguna, dapur + KM, pojok sholat",
+          "Rumah inti paling hemat (target < Rp 200 jt): ruang serbaguna, 1 kamar dengan pojok sholat, dapur + KM di belakang; lahan belakang jadi cadangan tambah kamar.",
+          ("living", 4600), [("ktu", 2600)], 2100, simple=True),
 )}
 
 

@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1540, 2940   # ditimpa per desain sesuai ukuran lahan
 import json as _j
-SUB = {k: 'Lahan 5 × 20 m (muka 5 m ke selatan) · full furnished · tampak atas tanpa atap · gang 1 m di kiri (barat) · utara ke atas' for k in ('l60', 'l45', 'l36', 'l27')}
+SUB = {k: 'Lahan 5 × 20 m (muka 5 m ke selatan) · full furnished · tampak atas tanpa atap · gang 1 m di kiri (barat) · utara ke atas' for k in ('l60', 'l45', 'l36', 'l27', 'l20')}
 def dims(d):
     LW, LD = _j.load(open(f'/home/claude/dh/data/house_{d}.json'))['site'].get('lot', [7000, 14000])
     return 1540, round(1540 * (LD + 700) / (LW + 700) / 2) * 2, LW, LD

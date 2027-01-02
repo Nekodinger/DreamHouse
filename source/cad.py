@@ -294,7 +294,17 @@ def draw_garden(msp):
         rect(msp, sx - 250, sy - 200, 500, 400, "A-FURN")
     for (sx, sy, sr) in gd["shrubs"]:
         msp.add_circle((sx, sy), sr, dxfattribs={"layer": "A-PLNT", "color": 3})
-    text(msp, "kolam", pond.centroid.x, pond.centroid.y, 90, layer="A-PLNT", color=5)
+    dk = gd.get("deck")
+    if dk:
+        msp.add_lwpolyline([(dk["x0"], dk["y0"]), (dk["x1"], dk["y0"]), (dk["x1"], dk["y1"]), (dk["x0"], dk["y1"])], close=True, dxfattribs={"layer": "A-FURN", "color": 30})
+        br = dk["bridge"]; msp.add_lwpolyline([(br[0], br[1]), (br[2], br[1]), (br[2], br[3]), (br[0], br[3])], close=True, dxfattribs={"layer": "A-FURN", "color": 30})
+        for i in range(1, int((dk["x1"] - dk["x0"]) / 150)):
+            x = dk["x0"] + i * 150; msp.add_line((x, dk["y0"]), (x, dk["y1"]), dxfattribs={"layer": "A-FURN", "color": 8})
+        text(msp, "DEK KAYU TEMPAT SHOLAT", (dk["x0"] + dk["x1"]) / 2, (dk["y0"] + dk["y1"]) / 2 + 120, 80, layer="A-FURN", color=30)
+        text(msp, "arah kiblat ± 295°", (dk["x0"] + dk["x1"]) / 2, (dk["y0"] + dk["y1"]) / 2 - 80, 70, layer="A-FURN", color=3)
+        text(msp, "kolam ikan · atap kaca", pond.bounds[2] - 500, pond.bounds[1] + 120, 70, layer="A-PLNT", color=5)
+    else:
+        text(msp, "kolam", pond.centroid.x, pond.centroid.y, 90, layer="A-PLNT", color=5)
     tb = taman.bounds
     text(msp, "vertical garden", 280, (tb[1] + tb[3]) / 2, 75, layer="A-PLNT", color=3, rot=90)
     # front yard & service yard items

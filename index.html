@@ -203,6 +203,9 @@ body.ready.gate #gate{display:block}
 .lotsel button b{font:800 18px Archivo,sans-serif}.lotsel button small{font-size:12.5px;color:var(--mut);font-weight:500}
 .lotsel button.on{outline:3px solid var(--g);outline-offset:1px;background:var(--gs);border-color:var(--g)}
 .dcard .im .pl.tall{width:15%;aspect-ratio:1540/5712}
+.comfort{margin:18px 0 8px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.comfort .ci{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.comfort .ci h4{margin:0 0 6px;font:700 15px Archivo,sans-serif}.comfort .ci ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--ink)}
 .fnote{font-size:13px;color:var(--mut);background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0}
 </style>
 
@@ -280,6 +283,7 @@ body.ready.gate #gate{display:block}
     <div class="vctl"><button id="zin" aria-label="Perbesar">+</button><button id="zout" aria-label="Perkecil">−</button><button id="zfit" aria-label="Pas layar">⤢</button></div>
   </div>
   <p class="cap" id="dn-note"></p>
+  <div id="comfort" class="comfort"></div>
   <div id="diagW"><h3>Diagram konsep</h3><div class="diag" id="diag"></div></div>
 </div></section>
 
@@ -365,10 +369,10 @@ const AC = { publik: 'publik', semi: 'tamu & keluarga', privat: 'privat', servis
 let DS = null, SEL = null, RAB = null, ALL = [], LOT = '520';
 const LT = {
   '520': { s: '5×20', lahan: 'lahan 5 × 20 m', park: 'bangunan + parkir motor',
-    desc: ' Rumah memanjang dengan lorong di sisi timur; jendela kamar menghadap gang di barat; dapur di paling belakang supaya asap & panas langsung keluar ke taman + jemuran.',
+    desc: ' Rumah memanjang dengan lorong di sisi timur; jendela kamar menghadap gang di barat; kolam beratap kaca + dek sholat di tengah; dapur paling belakang supaya asap & panas langsung keluar.',
     note: 'Lahan 5 × 20 m: muka rumah 5 m menghadap selatan, memanjang 20 m ke utara; gang 1 m di sisi barat (dinding barat berjendela), sisi timur menempel tetangga. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.',
     wa: 'lahan 5×20 m, muka 5 m ke selatan, gang 1 m di sisi barat',
-    warn: 'kaveling 5 × 20 m (muka 5 m menghadap selatan, memanjang 20 m ke utara) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru — hasil bagi dua lahan 11 × 20 m setelah disisihkan <b>gang 1 m di sisi barat</b>. Dinding barat berbatasan gang sehingga diberi jendela (pakai kaca buram/teralis untuk privasi); dinding timur menempel tetangga tanpa jendela, jadi semua kamar ditaruh di sisi barat dan lorong di sisi timur. Bangunan dibuat hampir memenuhi lahan; taman dan jemuran menyatu di halaman kecil di belakang dapur. Gang 1 m hanya muat motor & gerobak, jadi material dilangsir manual (sudah masuk RAB) dan mobil tidak bisa parkir di kaveling. Cek: status gang (jalan bersama/umum) dan izin membuka jendela ke gang, status dinding batas timur, KDB/GSB setempat, saluran air di gang, posisi meteran PLN/PAM, dan daya dukung tanah.' },
+    warn: 'kaveling 5 × 20 m (muka 5 m menghadap selatan, memanjang 20 m ke utara) di Joglo, Kembangan, Jakarta Barat, di belakang ruko Jl. Joglo Baru — hasil bagi dua lahan 11 × 20 m setelah disisihkan <b>gang 1 m di sisi barat</b>. Dinding barat berbatasan gang sehingga diberi jendela (pakai kaca buram/teralis untuk privasi); dinding timur menempel tetangga tanpa jendela, jadi semua kamar ditaruh di sisi barat dan lorong di sisi timur. Bangunan dibuat hampir memenuhi lahan; di tengah ada kolam ikan beratap kaca dengan dek kayu tempat sholat yang menerangi dua kamar, dan area jemur kecil di belakang dapur. Gang 1 m hanya muat motor & gerobak, jadi material dilangsir manual (sudah masuk RAB) dan mobil tidak bisa parkir di kaveling. Cek: status gang (jalan bersama/umum) dan izin membuka jendela ke gang, status dinding batas timur, KDB/GSB setempat, saluran air di gang, posisi meteran PLN/PAM, dan daya dukung tanah.' },
   '1110': { s: '11×10', lahan: 'lahan 11 × 10 m', park: 'bangunan + carport',
     desc: ' Tamu cukup sampai ruang depan; taman dalam menjadi penyekat cahaya, udara dan bunyi.',
     note: 'Lahan 11 × 10 m: muka rumah 10 m menghadap gang di barat, kedalaman 11 m. Tampak & potongan dibuat setelah desain final dipilih; bentuk fasad bisa dilihat di model 3D.',
@@ -399,6 +403,16 @@ function recommend(s) {
   const d = DS.designs.reduce((a, x) => costOf(x, 'hemat', s) < costOf(a, 'hemat', s) ? x : a); return { d: d.id, sp: 'hemat', c: costOf(d, 'hemat', s), fit: false };
 }
 const D_ = id => ALL.find(d => d.id === id);
+const COMFORT = d => { const simple = /sederhana/.test(d.name); const C = [
+  ['Cahaya siang & malam', simple ? ['Jendela depan + jendela ke gang di barat menerangi ruang depan dan kamar.', 'Pojok sholat di kamar, dekat jendela.', 'Malam: 1 lampu LED per ruang + lampu teras; hemat listrik.'] :
+    ['Atap kaca di atas kolam memasukkan cahaya siang ke 2 kamar di kiri-kanannya lewat dinding kaca, jadi siang tidak perlu lampu.', 'Kaca laminated low-E + tirai bambu/shade net di bawahnya supaya silau & panas berkurang.', 'Malam: downlight hangat tiap ruang, lampu dinding di lorong & teras, sorot fasad, lampu bawah air kolam dan lampu dek sholat (coba tombol 💡 Lampu di 3D).']],
+  ['Aliran udara & suhu', simple ? ['Udara masuk dari pintu/jendela depan dan jendela gang, keluar lewat jendela & pintu belakang dapur (ventilasi silang).', 'Roster di atas pintu belakang untuk buang panas.'] :
+    ['Udara masuk dari depan & jendela gang (barat, searah angin musim barat), mengalir lewat lorong ke kolam.', 'Di kolam udara panas naik dan keluar lewat louvre di tepi atap kaca (efek cerobong); air kolam ikut mendinginkan udara.', 'Atap pelana + insulasi foil dan plafon menahan panas; dinding timur menempel tetangga sehingga terlindung matahari pagi.']],
+  ['Dapur & posisi tamu', ['Dapur paling belakang: asap & panas langsung keluar lewat jendela di atas meja dapur dan pintu ke area jemur; tambahkan cooker hood.',
+    d.id === 'l60' ? 'Tamu punya pintu sendiri, ruang tamu & WC tamu di depan; keluarga masuk lewat foyer, jadi tamu tidak melihat area keluarga.' : 'Tamu cukup sampai ruang depan; kamar & kolam ada di balik lorong sehingga privasi keluarga terjaga.']],
+  ['Saluran air & hujan deras', ['Air hujan: talang di kedua sisi atap → bak kontrol → 2 sumur resapan; kelebihannya ke saluran gang lewat U-ditch + grill.', 'Air bekas (KM, cuci piring lewat grease trap, mesin cuci) → bak kontrol → saluran depan; air kotor kloset → septic biotech di depan (mudah disedot dari gang).',
+    'Lantai rumah ditinggikan ± 30 cm dari halaman, halaman miring 1 % menjauhi rumah; area jemur diberi floor drain. Lihat lembar U-01.']],
+]; return C.map(([h, l]) => `<div class="ci"><h4>${h}</h4><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join(''); };
 
 // ---------- GATE ----------
 const Q = [150, 180, 250, 300, 350, 450, 550];
@@ -452,7 +466,7 @@ async function applySel() {
   document.querySelectorAll('.dname').forEach(e => e.textContent = `${nm} · ${SPN[sp]}`);
   RAB = await (await fetch(`data/rab_${d.id}_${sp}.json`)).json();
   const total = costOf(d, sp, SEL), R = reach(scaled(d, sp, SEL), SEL.b * 1e6), ok = total <= SEL.b * 1e6;
-  const tam = d.rooms.find(r => r.name.startsWith('TAMAN'));
+  const tam = d.rooms.find(r => r.name.startsWith('TAMAN') || r.name.startsWith('KOLAM')) || { name: 'Taman', area: 0 };
   // ringkasan
   $('h-title').textContent = `Rumah Taman Dalam · ${nm}`;
   $('h-desc').textContent = d.desc + LT[LOT].desc;
@@ -583,7 +597,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelecto
   function pick() { const o = SRC[sheet]; load(o[mode] || o.sketsa); document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); }
   denahReset = id => {
     SRC = { 'A-01': { sketsa: `img/A-01_Denah_${id}.png`, warna: `img/A-01_Denah_Berwarna_${id}.jpg` } };
-    $('sheet').innerHTML = Object.keys(SRC).map(k => `<option value="${k}">${{ 'A-01': 'A-01 Denah lantai', 'A-02': 'A-02 Tampak depan & pagar', 'A-03': 'A-03 Potongan A–A' }[k]}</option>`).join('');
+    if (LOT === '520') SRC['U-01'] = { sketsa: `img/U-01_Utilitas_${id}.jpg`, warna: `img/U-01_Utilitas_${id}.jpg` };
+    $('sheet').innerHTML = Object.keys(SRC).map(k => `<option value="${k}">${{ 'A-01': 'A-01 Denah lantai', 'U-01': 'U-01 Utilitas: air, udara & cahaya', 'A-02': 'A-02 Tampak depan & pagar', 'A-03': 'A-03 Potongan A–A' }[k]}</option>`).join('');
+    $('comfort').innerHTML = LOT === '520' ? COMFORT(D_(id)) : '';
     $('diagW').style.display = 'none';
     $('dn-note').textContent = LT[LOT].note;
     sheet = 'A-01'; mode = 'warna'; cur = ''; pick(); };
