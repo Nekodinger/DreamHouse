@@ -364,7 +364,87 @@ t27 = dict(
     ),
 )
 
-DESIGNS = {d["id"]: d for d in (t60, t45, t36, t27)}
+# ============================ T20: sangat sederhana (< Rp 200 jt) ============================
+t20 = dict(
+    id="t20", name="Tipe 22 · sangat sederhana", area=22, kt="1 KT + pojok sholat, ruang serbaguna, dapur + KM, parkir",
+    desc="Rumah inti paling hemat (target < Rp 200 jt): ruang serbaguna, 1 kamar dengan pojok sholat, dapur + KM di belakang dekat jemur; sisa lahan untuk tambah kamar.",
+    walls=lot_walls(6700, 2500, (6500, 9750)) + [
+        W("W-depan", (150, 2500), (5400, 2500), "house", [win(400, 1500, tag="J1"), door(1800, 2700, +1, tag="P1"), win(3500, 4900, tag="J2")]),
+        W("W-sb-kt", (2900, 2500), (2900, 6700), "house", [door(4100, 4900, +1, hinge="e", tag="P4"), door(5500, 6200, -1, head=2100, tag="P5")]),
+        W("W-sb-dapur", (150, 5000), (2900, 5000), "house", [door(1900, 2700, +1, tag="P3")]),
+        W("W-km-kt", (2900, 5400), (4300, 5400)),
+        W("W-km-kt2", (4300, 5400), (4300, 6700)),
+        W("W-timur", (5400, 2500), (5400, 6700), "house", [win(3100, 4500, tag="J3")]),
+        W("W-belakang", (150, 6700), (5400, 6700), "house", [door(800, 1600, +1, tag="P6"), win(1900, 2700, 1100, 2200, "J6"), hwin(3200, 4000), win(4500, 5200, tag="J5")]),
+    ],
+    rooms=[
+        R("halaman", "HALAMAN DEPAN", "luar", box(150, 150, 5400, 1500), -300, "Publik – dari gang"),
+        R("carport", "PARKIR", "luar", box(5400, 150, 9850, 6700), -250, "Publik – mobil/motor (rabat beton)"),
+        R("teras", "TERAS", "publik", box(150, 1500, 5400, 2500), -150, "Publik – pintu utama P1"),
+        R("rk", "R. SERBAGUNA", "semi", box(75, 2500, 2900, 5000), 0, "Tamu & keluarga – dari teras"),
+        R("kt1", "KAMAR TIDUR", "privat", box(2900, 2500, 5400, 6700).difference(box(2900, 5400, 4300, 6700)), 0, "Privat – dari ruang serbaguna; pojok sholat"),
+        R("dapur", "DAPUR", "servis", box(75, 5000, 2900, 6700), 0, "Keluarga – paling belakang, pintu ke jemur"),
+        R("km", "KM/WC", "servis", box(2900, 5400, 4300, 6700), -30, "Keluarga – dari dapur"),
+        R("taman", "TAMAN & JEMUR", "taman", box(150, 6700, 5400, 8900), -200, "Keluarga – langsung dari dapur"),
+        R("servis", "CADANGAN TAMBAH KAMAR", "luar", box(150, 8900, LW - 150, LD - 150).union(box(5400, 6700, LW - 150, 8900)), -300, "Nanti – perluasan bertahap"),
+    ],
+    furn=[
+        F("table", 600, 3300, 900, 600, 330, None, "meja lesehan"),
+        F("bed", 3700, 2650, 1600, 2000, 450, "n", "1600x2000"),
+        F("wardrobe", 4500, 6080, 800, 550, 2100, "s"),
+        F("prayer", 4450, 4750, 850, 650, 20, "w", "pojok sholat"),
+        F("counter", 150, 5400, 600, 1200, 850, "e", "meja dapur"),
+        F("fridge", 1200, 5080, 600, 600, 1700, "n", "kulkas"),
+        F("toilet", 3700, 6025, 380, 600, 400, "s"),
+        F("sink", 3000, 6250, 450, 350, 850, "s"),
+        F("shower", 2975, 5475, 650, 600, 20, None, "shower"),
+        F("washer", 2000, 6900, 600, 600, 850, "n", "mesin cuci"),
+        F("tank", 150, 7900, 900, 900, 1100, None, "tandon 550 L"),
+        F("car", 7100, 450, 1750, 4400, 1500, "s", "mobil"),
+    ],
+    garden=dict(tree=(4900, 8400, 450), pond=[(3000, 8200), (3700, 8200), (3700, 8650), (3000, 8650)],
+                stones=[], shrubs=[(300, 8700, 150)], gravel=[2200, 8500, 2900, 8800], sr=(8000, 9800)),
+    site=common_site(
+        floors=[[75, 2500, 5400, 6700]],
+        taman=[150, 6775, 5400, 8900], build_end=6700, rear=dict(y0=8900, kind="tumbuh", label="cadangan tambah kamar"), simple=True,
+        yards=[[150, 8900, LW - 150, LD - 150, "grass"], [5475, 6775, LW - 150, 8900, "grass"], [5475, 1500, LW - 150, 6775, "concrete"]],
+        teras=[150, 5400],
+        gables=[gable(1200, 7000, 150, 5550)],
+        flats=[], ceilings=[[75, 2500, 5400, 6700]],
+        accent=[1550, 2950], kisi=[3500, 4900], lamps=[1500, 4000],
+        pots=[], rugs=[[300, 2900, 2600, 4700]],
+        tour=[['Gang', 7000, -3600, 0, 0], ['Teras', 2600, 1950, 0, 0.05], ['R. Serbaguna', 2600, 2900, 0, -0.15], ['Kamar tidur', 3300, 4700, 180, -0.2],
+              ['Dapur', 2500, 5400, 180, -0.2], ['Taman & jemur', 2600, 8500, 180, -0.15], ['Parkir', 6600, 1000, -30, -0.1]],
+        grid_x=[0, 2900, 4300, 5400, LW], grid_y=[0, 1500, 2500, 5000, 5400, 6700, 8900, LD],
+        lab={'kt1': (4200, 3400), 'dapur': (1500, 5900)},
+    ),
+)
+
+
+def kolamify(d, deck, bridge, slide_tag=None):
+    """Taman dalam → kolam ikan beratap kaca dengan dek kayu tempat sholat (kiblat ± 295°)."""
+    st, g = d["site"], d["garden"]
+    x0, y0, x1, y1 = st["taman"]
+    g["pond"] = [(x0 + 175, y0 + 175), (x1 - 175, y0 + 175), (x1 - 175, y1 - 175), (x0 + 175, y1 - 175)]
+    g["deck"] = dict(x0=deck[0], y0=deck[1], x1=deck[2], y1=deck[3], z=380, bridge=list(bridge), kiblat=295)
+    g["tree"] = (900, LD - 700, 450); g["stones"] = []; g["gravel"] = [x0 + 75, y0 + 80, x0 + 700, y0 + 150]
+    g["shrubs"] = [(x0 + 250, y0 + 120, 120), (x1 - 250, y1 - 120, 120)]; g["sr"] = (LW - 2000, LD - 600)
+    st["kolam"] = True
+    st["flats"] = [f for f in st["flats"]] + [dict(x0=x0 + 75, x1=x1, y0=y0, y1=y1, z=3650, sky=[x0 + 200, y0 + 150, x1 - 150, y1 - 150], kolam=True)]
+    for r in d["rooms"]:
+        if r["id"] == "taman":
+            r["name"] = "KOLAM & TEMPAT SHOLAT"; r["access"] = "Keluarga – dek kayu di atas kolam, atap kaca"
+    d["desc"] = d["desc"].replace("taman dalam", "kolam beratap kaca + dek sholat")
+    d["name"] = d["name"].replace("taman dalam", "kolam & dek sholat")
+    return d
+
+
+kolamify(t60, (450, 5900, 2250, 7650), (2250, 6150, 3400, 6850))      # pintu geser di dinding R. keluarga (x 3400)
+kolamify(t45, (450, 5950, 2050, 7650), (2050, 6050, 2600, 6650))
+kolamify(t36, (450, 6000, 2050, 7600), (2050, 6200, 2600, 6900))
+kolamify(t27, (450, 6300, 2250, 7900), (500, 5700, 1300, 6300))      # pintu geser di dinding R. serbaguna (y 5700)
+
+DESIGNS = {d["id"]: d for d in (t60, t45, t36, t27, t20)}
 
 
 def finish(d):

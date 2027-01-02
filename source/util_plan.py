@@ -49,7 +49,7 @@ def run(did):
     wct = next((r for r in D['rooms'] if r['id'] == 'wctamu'), None)
     tm = next((r for r in D['rooms'] if r['id'] == 'taman'), None)
     kol = st.get('kolam')
-    XP = 4300                                   # jalur pipa di bawah lantai lorong
+    XP = 4300 if LW < 6000 else 6300              # jalur pipa di bawah lantai lorong / sisi dapur
     # ---------- air hujan: talang di kedua dinding batas → pipa tegak → bak kontrol → sumur resapan ----------
     for x in (230, LW - 230):
         line([(x, 1300), (x, BE + 250)], C_RAIN, 6, dash=26)
@@ -87,12 +87,16 @@ def run(did):
     line([(XB, ymax), (XB, 1000), (sep[0] + 400, 1000), (sep[0] + 400, sep[1])], C_BLACK, 6, dash=22)
     node(sep[0] + 400, sep[1], C_BLACK, 26, 'septic biotech')
     # ---------- aliran udara & cahaya ----------
-    for y in (3200, 4100):
-        arrow((-300, y), (1200, y), C_AIR)
-    arrow((2400, -250), (2400, 1300), C_AIR)
-    for r in D['rooms']:
-        if r['id'].startswith('kt'):
-            arrow((-300, (r['b'][1] + r['b'][3]) / 2), (900, (r['b'][1] + r['b'][3]) / 2), C_AIR, 5, 18)
+    if LW < 6000:   # 5 × 20: angin dari depan + jendela gang di barat
+        for y in (3200, 4100):
+            arrow((-300, y), (1200, y), C_AIR)
+        arrow((2400, -250), (2400, 1300), C_AIR)
+        for r in D['rooms']:
+            if r['id'].startswith('kt'):
+                arrow((-300, (r['b'][1] + r['b'][3]) / 2), (900, (r['b'][1] + r['b'][3]) / 2), C_AIR, 5, 18)
+    else:           # 11 × 10: angin dari gang di depan (barat) menembus ke belakang
+        for x in (1200, 3600, 5600):
+            arrow((x, -300), (x, 3300), C_AIR)
     if kol and tm:
         b = tm['b']; cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
         X, Y = px(cx + 1100, cy); dr.ellipse([X - 26, Y - 26, X + 26, Y + 26], fill=C_SUN)

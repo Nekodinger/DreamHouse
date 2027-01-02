@@ -4,7 +4,7 @@ Web app pra-rancangan rumah satu lantai dengan dua pilihan lahan: **5 × 20 m** 
 
 ## Alur
 1. **Masukkan budget** (opsi swakelola dan cadangan 10 %).
-2. **Pilih desain**: lahan 5 × 20 m → Tipe 67 (tamu terpisah), Tipe 68 (3 kamar), Tipe 69 (2 kamar + R. keluarga), Tipe 66 (2 kamar lapang) — semuanya dengan kolam ikan beratap kaca + dek kayu tempat sholat di tengah, dapur paling belakang, parkir 2 motor — dan Tipe 33 sangat sederhana (< Rp 200 jt, pojok sholat di kamar); lahan 11 × 10 m → Tipe 54, 49, 34, 28 dengan carport; masing-masing dalam spesifikasi standar, ekonomis, atau hemat.
+2. **Pilih desain**: lahan 5 × 20 m → Tipe 67 (tamu terpisah), Tipe 68 (3 kamar), Tipe 69 (2 kamar + R. keluarga), Tipe 66 (2 kamar lapang) — semuanya dengan kolam ikan beratap kaca + dek kayu tempat sholat di tengah, dapur paling belakang, parkir 2 motor — dan Tipe 33 sangat sederhana (< Rp 200 jt, pojok sholat di kamar); lahan 11 × 10 m → Tipe 54, 49, 34, 28 dengan carport, kini juga dengan kolam beratap kaca + dek sholat, plus Tipe 22 sangat sederhana (< Rp 200 jt); masing-masing dalam spesifikasi standar, ekonomis, atau hemat.
 3. **Ringkasan, Denah, 3D, RAB, Budget & kontak, Timelapse, Unduh** semuanya mengikuti pilihan itu. Pilihan tersimpan di browser dan bisa diubah lewat chip di header.
 
 ## Data
